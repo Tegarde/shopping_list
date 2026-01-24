@@ -12,27 +12,40 @@ class ItemsList extends StatefulWidget {
 
 class _ItemsListState extends State<ItemsList> {
   late PageController _controller;
+  late int _currentPage;
 
   @override
   void initState() {
     super.initState();
-    _controller = PageController(initialPage: widget.index);
+    _currentPage = widget.index;
+    _controller = PageController(initialPage: 1000 + widget.index);
   }
 
   @override
   Widget build(BuildContext context) {
-    print(widget.index);
+    final categoriesList = categories.values.toList();
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(categories.values.toList()[widget.index]['title']!),
+        title: Text(categoriesList[_currentPage]['title']!),
+        actions: [IconButton(icon: Icon(Icons.add), onPressed: () {})],
       ),
       body: PageView.builder(
-        itemCount: categories.values.toList().length,
+        onPageChanged: (index) =>
+            setState(() => _currentPage = index % categoriesList.length),
+        controller: _controller,
         itemBuilder: (ctx, index) {
-          final category = categories.values.toList()[index]['title'];
+          final actualIndex = index % categoriesList.length;
+          final category = categoriesList[actualIndex]['title'];
           return Center(child: Text(category!));
         },
       ),
     );
+  }
+
+  @override
+  dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 }
