@@ -27,17 +27,19 @@ class _ItemsListState extends ConsumerState<ItemsList> {
   }
 
   void _navigateToCreateItem(Category category) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => CreateItemScreen(category: category),
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      builder: (context) => CreateItemScreen(category: category),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final categoriesList = categories.entries.toList();
-    final items = ref.watch(itemProvider);
 
     return Scaffold(
       appBar: AppBar(

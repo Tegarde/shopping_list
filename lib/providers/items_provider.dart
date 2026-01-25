@@ -86,6 +86,17 @@ class ItemProvider extends StateNotifier<List<Item>> {
             item.availableQuantity < item.thresholdQuantity)
         .toList();
   }
+
+  Future<bool> itemExists(String itemName) async {
+    final result = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(_userId)
+        .collection('items')
+        .where('name_lower', isEqualTo: itemName.toLowerCase())
+        .limit(1)
+        .get();
+    return result.docs.isNotEmpty;
+  }
 }
 
 final itemProvider = StateNotifierProvider<ItemProvider, List<Item>>(
