@@ -3,6 +3,7 @@ import 'package:shopping_list/screens/new_layout.dart';
 import 'package:shopping_list/widgets/drawers/side_drawer.dart';
 import 'package:shopping_list/widgets/lists/categories.dart';
 import 'package:shopping_list/widgets/lists/layouts.dart';
+import 'package:shopping_list/widgets/lists/shopping_list.dart';
 
 class HomePageScreen extends StatefulWidget {
   const HomePageScreen({super.key});
@@ -15,7 +16,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
   int _selectedIndex = 0;
 
   final Map<String, Widget> _widgetOptions = {
-    'Lista de Compras': Center(),
+    'Lista de Compras': ShoppingList(),
     'Inventário': CategoriesList(),
     'Hipermercados': LayoutsList(),
   };
