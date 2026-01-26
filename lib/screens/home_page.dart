@@ -42,18 +42,26 @@ class _HomePageScreenState extends State<HomePageScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.onTertiary,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).primaryColor,
-        elevation: 0,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        elevation: 2,
         title: Row(
           children: [
-            Icon(pageIcons[_selectedIndex], size: 24),
-            const SizedBox(width: 8),
+            Icon(
+              pageIcons[_selectedIndex],
+              size: 28,
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
+            const SizedBox(width: 12),
             Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
             ),
           ],
         ),
+        centerTitle: false,
         actions: _selectedIndex == 2
             ? [
                 IconButton(
@@ -63,6 +71,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
                       MaterialPageRoute(builder: (ctx) => NewLayoutScreen()),
                     );
                   },
+                  tooltip: 'Novo Hipermercado',
                 ),
               ]
             : null,

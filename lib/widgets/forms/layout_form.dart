@@ -34,41 +34,66 @@ class _LayoutFormState extends ConsumerState<LayoutForm> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(10),
+      padding: const EdgeInsets.all(16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
             controller: layoutNameController,
             decoration: InputDecoration(
-              labelStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                color: Theme.of(context).colorScheme.onTertiaryContainer,
-              ),
               labelText: "Nome do Hipermercado",
+              hintText: "Ex: Continente",
+              prefixIcon: Icon(Icons.store),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
+          Text(
+            "Corredores",
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
           ...aisles.map((e) {
+            final index = aisles.indexOf(e);
             return AisleForm(
               formData: e,
-              onRemove: () => removeAisle(aisles.indexOf(aisles.last)),
+              onRemove: () => removeAisle(index),
             );
           }),
-          if (_isLoading) const CircularProgressIndicator(),
+          const SizedBox(height: 12),
           if (!_isLoading)
             ElevatedButton.icon(
               onPressed: () => addAisle(aisles.length),
-              icon: Icon(Icons.add_box_outlined),
-              label: Text("Adiciona um corredor"),
+              icon: const Icon(Icons.add),
+              label: const Text("Adicionar corredor"),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
             ),
-          const SizedBox(height: 20),
+          if (_isLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: CircularProgressIndicator(),
+            ),
+          const SizedBox(height: 24),
           if (!_isLoading)
             ElevatedButton.icon(
-              icon: Icon(Icons.save),
+              icon: const Icon(Icons.save),
               onPressed: saveLayout,
-              label: Text("Grava"),
+              label: const Text("Gravar hipermercado"),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              ),
             ),
         ],
       ),

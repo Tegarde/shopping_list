@@ -10,17 +10,29 @@ class ShoppingList extends ConsumerStatefulWidget {
 }
 
 class _ShoppingListState extends ConsumerState<ShoppingList> {
+  bool _isLoading = true;
+
   @override
   void initState() {
     super.initState();
     // Load items when widget initializes
-    ref.read(itemProvider.notifier).loadItems();
+    ref.read(itemProvider.notifier).loadItems().then((_) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final lowStockItems =
-        ref.read(itemProvider.notifier).getLowStockItems();
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final allItems = ref.watch(itemProvider);
+    final lowStockItems = allItems
+        .where((item) => item.availableQuantity < item.thresholdQuantity)
+        .toList();
 
     if (lowStockItems.isEmpty) {
       return Center(

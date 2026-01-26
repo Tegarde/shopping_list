@@ -43,24 +43,32 @@ class _ItemsListState extends ConsumerState<ItemsList> {
 
     return Scaffold(
       appBar: AppBar(
+        elevation: 2,
         title: Row(
           children: [
-            Icon(Icons.inventory_2_rounded, size: 24),
-            const SizedBox(width: 8),
+            Icon(
+              Icons.inventory_2_rounded,
+              size: 28,
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
+            const SizedBox(width: 12),
             Text(
               categoriesList[_currentPage].value['title']! as String,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
             ),
           ],
         ),
-        backgroundColor: Theme.of(context).primaryColor,
-        elevation: 0,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         actions: [
           IconButton(
             icon: const Icon(Icons.add_circle),
             onPressed: () => _navigateToCreateItem(
               categoriesList[_currentPage].key,
             ),
+            tooltip: 'Novo item',
           )
         ],
       ),
