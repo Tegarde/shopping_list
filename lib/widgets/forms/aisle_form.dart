@@ -29,10 +29,7 @@ class _AisleFormState extends State<AisleForm> {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.store,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                Icon(Icons.store, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -57,9 +54,9 @@ class _AisleFormState extends State<AisleForm> {
             const SizedBox(height: 16),
             Text(
               "Categorias",
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             ...List.generate(data.categoryControllers.length, (i) {
