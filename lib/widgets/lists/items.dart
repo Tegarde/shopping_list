@@ -43,10 +43,21 @@ class _ItemsListState extends ConsumerState<ItemsList> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(categoriesList[_currentPage].value['title']!),
+        title: Row(
+          children: [
+            Icon(Icons.inventory_2_rounded, size: 24),
+            const SizedBox(width: 8),
+            Text(
+              categoriesList[_currentPage].value['title']!,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        backgroundColor: Theme.of(context).primaryColor,
+        elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_circle),
             onPressed: () => _navigateToCreateItem(
               categoriesList[_currentPage].key,
             ),
@@ -67,20 +78,67 @@ class _ItemsListState extends ConsumerState<ItemsList> {
 
           if (categoryItems.isEmpty) {
             return Center(
-              child: Text(
-                'Nenhum item para esta categoria',
-                style: Theme.of(context).textTheme.titleMedium,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.inbox,
+                    size: 64,
+                    color: Theme.of(context).primaryColor.withOpacity(0.5),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Nenhum item para esta categoria',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: Colors.grey[600],
+                        ),
+                  ),
+                ],
               ),
             );
           }
 
           return ListView.builder(
+            padding: const EdgeInsets.all(12),
             itemCount: categoryItems.length,
             itemBuilder: (context, itemIndex) {
               final item = categoryItems[itemIndex];
-              return ListTile(
-                title: Text(item.name),
-                subtitle: Text('${item.availableQuantity} disponível'),
+              return Card(
+                margin: const EdgeInsets.symmetric(vertical: 6),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  leading: Icon(
+                    Icons.shopping_bag,
+                    color: Theme.of(context).primaryColor,
+                    size: 24,
+                  ),
+                  title: Text(
+                    item.name,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    '${item.availableQuantity.toStringAsFixed(1)} disponível',
+                    style: TextStyle(color: Colors.grey[600]),
+                  ),
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${item.availableQuantity.toStringAsFixed(0)} un',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                  ),
+                ),
               );
             },
           );

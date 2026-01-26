@@ -32,15 +32,32 @@ class _HomePageScreenState extends State<HomePageScreen> {
     Widget activePage = _widgetOptions.values.elementAt(_selectedIndex);
     final title = _widgetOptions.keys.elementAt(_selectedIndex);
 
+    // Icon map for each page
+    final Map<int, IconData> pageIcons = {
+      0: Icons.local_grocery_store,
+      1: Icons.inventory_2_rounded,
+      2: Icons.layers,
+    };
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.onTertiary,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.outlineVariant,
-        title: Text(title),
+        backgroundColor: Theme.of(context).primaryColor,
+        elevation: 0,
+        title: Row(
+          children: [
+            Icon(pageIcons[_selectedIndex], size: 24),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
         actions: _selectedIndex == 2
             ? [
                 IconButton(
-                  icon: Icon(Icons.add_home_outlined),
+                  icon: const Icon(Icons.add_home_outlined),
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (ctx) => NewLayoutScreen()),
@@ -53,24 +70,26 @@ class _HomePageScreenState extends State<HomePageScreen> {
       body: activePage,
       drawer: SideDrawer(),
       bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Theme.of(context).colorScheme.outlineVariant,
+        backgroundColor: Theme.of(context).primaryColor,
+        selectedItemColor: Colors.white,
+        unselectedItemColor: Colors.white70,
         onTap: _selectPage,
         currentIndex: _selectedIndex,
         items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.add_shopping_cart),
+            icon: const Icon(Icons.add_shopping_cart),
             label: 'Lista de Compras',
-            activeIcon: Icon(Icons.local_grocery_store),
+            activeIcon: const Icon(Icons.local_grocery_store),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.inventory_rounded),
+            icon: const Icon(Icons.inventory_rounded),
             label: 'Inventário',
-            activeIcon: Icon(Icons.inventory_2_rounded),
+            activeIcon: const Icon(Icons.inventory_2_rounded),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.layers_outlined),
+            icon: const Icon(Icons.layers_outlined),
             label: 'Hipermercados',
-            activeIcon: Icon(Icons.layers),
+            activeIcon: const Icon(Icons.layers),
           ),
         ],
       ),

@@ -22,55 +22,57 @@ class CategoriesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView(
+    return ListView(
       padding: const EdgeInsets.all(20),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 1,
-        crossAxisSpacing: 5,
-        mainAxisSpacing: 5,
-      ),
       children: categories.entries.map((category) {
         return InkWell(
           onTap: () {
             _selectCategory(context, category.value);
           },
-          splashColor: Theme.of(context).colorScheme.tertiary,
-          borderRadius: BorderRadius.circular(16),
+          splashColor: Theme.of(context).primaryColor,
+          borderRadius: BorderRadius.circular(12),
           child: Container(
+            margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: Theme.of(context).colorScheme.tertiary.withOpacity(0.7),
-            ),
-            child: Center(
-              child: Stack(
-                children: [
-                  Image.asset(
-                    category.value['icon']!,
-                    fit: BoxFit.scaleDown,
-                    height: double.infinity,
-                    width: double.infinity,
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(16),
-                        ),
-                      ),
-                      child: Text(
-                        category.value['title']!,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                          color: Theme.of(context).colorScheme.tertiaryFixed,
-                        ),
-                      ),
-                    ),
-                  ),
+              borderRadius: BorderRadius.circular(12),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Theme.of(context).primaryColor.withOpacity(0.15),
+                  Theme.of(context).primaryColor.withOpacity(0.05),
                 ],
+              ),
+              border: Border.all(
+                color: Theme.of(context).primaryColor.withOpacity(0.2),
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Theme.of(context).primaryColor.withOpacity(0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Icon(
+                Icons.category,
+                color: Theme.of(context).primaryColor,
+                size: 28,
+              ),
+              title: Text(
+                category.value['title']!,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).primaryColor,
+                    ),
+              ),
+              trailing: Icon(
+                Icons.arrow_forward_ios,
+                color: Theme.of(context).primaryColor.withOpacity(0.6),
+                size: 18,
               ),
             ),
           ),
