@@ -47,7 +47,6 @@ class SideDrawer extends StatelessWidget {
           ),
           CategoryDropdown(onCategorySelected: (cat) {
             selectedCategory = cat;
-            print(selectedCategory);
           }),
           Spacer(),
           Padding(

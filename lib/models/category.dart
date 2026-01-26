@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 enum Category {
   vegetais,
   frutas,
@@ -12,14 +14,15 @@ enum Category {
 }
 
 const categories = {
-  Category.vegetais: {'title': 'Vegetais', 'icon': 'assets/vegetais.jpg'},
-  Category.frutas: {'title': 'Frutas', 'icon': 'assets/frutas.jpg'},
-  Category.laticinios: {'title': 'Laticinios', 'icon': 'assets/laticinios.jpg'},
-  Category.congelados: {'title': 'Congelados', 'icon': 'assets/congelados.jpg'},
-  Category.doces: {'title': 'Doces', 'icon': 'assets/doces.jpg'},
-  Category.salgados: {'title': 'Salgados', 'icon': 'assets/salgados.jpg'},
-  Category.higiene: {'title': 'Higiene', 'icon': 'assets/higiene.jpg'},
-  Category.limpeza: {'title': 'Limpeza', 'icon': 'assets/limpeza.jpg'},
-  Category.condimentos: {'title': 'Condimentos', 'icon': 'assets/condimentos.jpg'},
-  Category.outros: {'title': 'Outros', 'icon': 'assets/outros.jpg'},
+  Category.vegetais: {'title': 'Vegetais', 'icon': Icons.grass},
+  Category.frutas: {'title': 'Frutas', 'icon': Icons.apple},
+  Category.laticinios: {'title': 'Laticinios', 'icon': Icons.local_shipping},
+  Category.congelados: {'title': 'Congelados', 'icon': Icons.ac_unit},
+  Category.doces: {'title': 'Doces', 'icon': Icons.cake},
+  Category.salgados: {'title': 'Salgados', 'icon': Icons.restaurant},
+  Category.higiene: {'title': 'Higiene', 'icon': Icons.soap},
+  Category.limpeza: {'title': 'Limpeza', 'icon': Icons.cleaning_services},
+  Category.condimentos: {'title': 'Condimentos', 'icon': Icons.local_dining},
+  Category.outros: {'title': 'Outros', 'icon': Icons.category},
 };
+

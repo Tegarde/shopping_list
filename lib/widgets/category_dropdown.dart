@@ -8,7 +8,7 @@ class CategoryDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    onCategorySelected(categories.values.first['title']!);
+    onCategorySelected(categories.values.first['title']! as String);
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: DropdownMenu(
@@ -33,9 +33,9 @@ class CategoryDropdown extends StatelessWidget {
           ),
         ),
         initialSelection: categories.values.first['title'],
-        onSelected: (value) => onCategorySelected(value!),
+        onSelected: (value) => onCategorySelected(value! as String),
         dropdownMenuEntries: categories.values.map((cat) {
-          return DropdownMenuEntry(value: cat['title'], label: cat['title']!);
+          return DropdownMenuEntry(value: cat['title'], label: cat['title']! as String);
         }).toList(),
       ),
     );

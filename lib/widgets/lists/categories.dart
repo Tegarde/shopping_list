@@ -7,7 +7,7 @@ class CategoriesList extends StatelessWidget {
 
   void _selectCategory(
     BuildContext context,
-    Map<String, String> categoryEntry,
+    Map<String, Object> categoryEntry,
   ) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -58,12 +58,12 @@ class CategoriesList extends StatelessWidget {
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               leading: Icon(
-                Icons.category,
+                category.value['icon'] as IconData,
                 color: Theme.of(context).primaryColor,
                 size: 28,
               ),
               title: Text(
-                category.value['title']!,
+                category.value['title']! as String,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).primaryColor,

@@ -48,7 +48,7 @@ class _ItemsListState extends ConsumerState<ItemsList> {
             Icon(Icons.inventory_2_rounded, size: 24),
             const SizedBox(width: 8),
             Text(
-              categoriesList[_currentPage].value['title']!,
+              categoriesList[_currentPage].value['title']! as String,
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ],
