@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/models/category.dart';
 import 'package:shopping_list/providers/items_provider.dart';
@@ -53,7 +54,7 @@ class _ItemsListState extends ConsumerState<ItemsList> {
         title: Row(
           children: [
             Icon(
-              Icons.inventory_2_rounded,
+              categoriesList[_currentPage].value['icon'] as IconData,
               size: 28,
               color: Theme.of(context).colorScheme.onPrimary,
             ),
@@ -71,6 +72,8 @@ class _ItemsListState extends ConsumerState<ItemsList> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add_circle),
+            iconSize: 26,
+            color: Theme.of(context).colorScheme.onPrimary,
             onPressed: () =>
                 _navigateToCreateItem(categoriesList[_currentPage].key),
             tooltip: 'Novo item',

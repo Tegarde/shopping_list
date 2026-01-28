@@ -66,6 +66,8 @@ class _HomePageScreenState extends State<HomePageScreen> {
             ? [
                 IconButton(
                   icon: const Icon(Icons.add_home_outlined),
+                  color: Theme.of(context).colorScheme.onPrimary,
+                  iconSize: 24,
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (ctx) => NewLayoutScreen()),

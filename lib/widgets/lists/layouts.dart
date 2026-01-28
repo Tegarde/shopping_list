@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/providers/layout_provider.dart';
+import 'package:shopping_list/widgets/layout_card.dart';
 
 class LayoutsList extends ConsumerStatefulWidget {
   const LayoutsList({super.key});
@@ -30,6 +31,13 @@ class _LayoutsListState extends ConsumerState<LayoutsList> {
     _loadLayouts();
   }
 
+  void _toggleLayout(String layoutName) {
+    setState(() {
+      activeLayout =
+          (activeLayout == layoutName) ? '' : layoutName;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
@@ -46,35 +54,7 @@ class _LayoutsListState extends ConsumerState<LayoutsList> {
       padding: const EdgeInsets.all(8),
       children: [
         ...layouts.map(
-          (layout) => ListTile(
-            trailing: IconButton(
-              onPressed: () {
-                setState(() {
-                  activeLayout = (activeLayout == layout.name)
-                      ? ''
-                      : layout.name;
-                });
-              },
-              icon: Icon(
-                (activeLayout == layout.name)
-                    ? Icons.keyboard_arrow_left_outlined
-                    : Icons.keyboard_arrow_down_outlined,
-              ),
-            ),
-            title: Text(layout.name),
-            subtitle: !(activeLayout == layout.name)
-                ? null
-                : Column(
-                    children: [
-                      ...layout.aisles.map(
-                        (aisle) => SizedBox(
-                          width: double.infinity,
-                          child: Text(aisle.name),
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
+          (layout) => LayoutCard(layout: layout, openLayout: _toggleLayout, activeLayout: (activeLayout == layout.name))
         ),
       ],
     );
