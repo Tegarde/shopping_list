@@ -5,7 +5,7 @@ import 'package:shopping_list/models/category.dart';
 import 'package:shopping_list/providers/items_provider.dart';
 import 'package:shopping_list/widgets/empty_message.dart';
 import 'package:shopping_list/widgets/forms/create_item_form.dart';
-import 'package:shopping_list/widgets/item_card.dart';
+import 'package:shopping_list/widgets/cards/item_card.dart';
 
 class ItemsList extends ConsumerStatefulWidget {
   const ItemsList({super.key, required this.index});

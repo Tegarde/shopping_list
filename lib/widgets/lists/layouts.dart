@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/providers/layout_provider.dart';
-import 'package:shopping_list/widgets/layout_card.dart';
+import 'package:shopping_list/widgets/cards/layout_card.dart';
 
 class LayoutsList extends ConsumerStatefulWidget {
   const LayoutsList({super.key});
@@ -54,7 +54,12 @@ class _LayoutsListState extends ConsumerState<LayoutsList> {
       padding: const EdgeInsets.all(8),
       children: [
         ...layouts.map(
-          (layout) => LayoutCard(layout: layout, openLayout: _toggleLayout, activeLayout: (activeLayout == layout.name))
+          (layout) => LayoutCard(
+            layout: layout,
+            openLayout: _toggleLayout,
+            activeLayout: (activeLayout == layout.name),
+            deleteLayout: (name) => ref.read(layoutProvider.notifier).deleteLayout(name),
+          ),
         ),
       ],
     );

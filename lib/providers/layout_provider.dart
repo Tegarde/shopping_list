@@ -43,6 +43,17 @@ class LayoutProvider extends StateNotifier<List<Layout>> {
       );
     }).toList();
   }
+
+  Future<void> deleteLayout(String name) async {
+    final snapshots = await FirebaseFirestore.instance
+        .collection('layouts')
+        .where('name', isEqualTo: name)
+        .get();
+    for (final doc in snapshots.docs) {
+      await doc.reference.delete();
+    }
+    await loadLayouts();
+  }
 }
 
 final layoutProvider = StateNotifierProvider<LayoutProvider, List<Layout>>(
