@@ -41,12 +41,22 @@ class AisleCard extends StatelessWidget {
               crossAxisSpacing: 4,
               childAspectRatio: 3 / 1,
               children: aisle.categories.map((c) {
-                return Center(
-                  child: Text(
-                    c,
-                    style: theme.textTheme.bodySmall,
-                    textAlign: TextAlign.center,
-                  ),
+                return Row(
+                  children: [
+                    Text(
+                      '• ',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    Expanded(
+                      child: Text(
+                        c,
+                        style: theme.textTheme.bodySmall,
+                        textAlign: TextAlign.left,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 );
               }).toList(),
             ),

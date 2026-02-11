@@ -69,8 +69,8 @@ class LayoutCard extends StatelessWidget {
                 AislesGrid(aisles: layout.aisles),
                 const SizedBox(height: 10),
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    const Spacer(),
                     TextButton.icon(
                       style: TextButton.styleFrom(
                         foregroundColor:
@@ -79,15 +79,14 @@ class LayoutCard extends StatelessWidget {
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                          horizontal: 24,
+                          vertical: 12,
                         ),
                       ),
                       onPressed: () => _editLayout(context),
-                      icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Editar'),
+                      icon: const Icon(Icons.edit_outlined, size: 24),
+                      label: const Text('Editar', style: TextStyle(fontSize: 16)),
                     ),
-                    const SizedBox(width: 8),
                     TextButton.icon(
                       style: TextButton.styleFrom(
                         foregroundColor:
@@ -96,13 +95,13 @@ class LayoutCard extends StatelessWidget {
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                          horizontal: 24,
+                          vertical: 12,
                         ),
                       ),
                       onPressed: () => deleteLayout(layout.id ?? ''),
-                      icon: const Icon(Icons.delete_outline),
-                      label: const Text('Apagar'),
+                      icon: const Icon(Icons.delete_outline, size: 24),
+                      label: const Text('Apagar', style: TextStyle(fontSize: 16)),
                     ),
                   ],
                 ),

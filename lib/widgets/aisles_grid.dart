@@ -23,7 +23,7 @@ class AislesGrid extends StatelessWidget {
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            childAspectRatio: 140 / 110,
+            childAspectRatio: 140 / 100,
           ),
           itemCount: aisles.length,
           itemBuilder: (context, index) {
