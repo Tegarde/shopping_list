@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shopping_list/models/layout.dart';
 import 'package:shopping_list/widgets/aisles_grid.dart';
+import 'package:shopping_list/widgets/forms/edit_layout_form.dart';
 
 class LayoutCard extends StatelessWidget {
   const LayoutCard({
@@ -18,6 +19,14 @@ class LayoutCard extends StatelessWidget {
   final void Function(String) deleteLayout;
 
   final Layout layout;
+
+  void _editLayout(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => EditLayoutScreen(layout: layout),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +71,23 @@ class LayoutCard extends StatelessWidget {
                 Row(
                   children: [
                     const Spacer(),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor:
+                            Theme.of(context).colorScheme.primary,
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                      ),
+                      onPressed: () => _editLayout(context),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Editar'),
+                    ),
+                    const SizedBox(width: 8),
                     TextButton.icon(
                       style: TextButton.styleFrom(
                         foregroundColor:
