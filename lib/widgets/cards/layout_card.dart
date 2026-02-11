@@ -74,7 +74,7 @@ class LayoutCard extends StatelessWidget {
                           vertical: 8,
                         ),
                       ),
-                      onPressed: () => deleteLayout(layout.name),
+                      onPressed: () => deleteLayout(layout.id ?? ''),
                       icon: const Icon(Icons.delete_outline),
                       label: const Text('Apagar'),
                     ),

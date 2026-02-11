@@ -58,7 +58,7 @@ class _LayoutsListState extends ConsumerState<LayoutsList> {
             layout: layout,
             openLayout: _toggleLayout,
             activeLayout: (activeLayout == layout.name),
-            deleteLayout: (name) => ref.read(layoutProvider.notifier).deleteLayout(name),
+            deleteLayout: (id) => ref.read(layoutProvider.notifier).deleteLayout(id),
           ),
         ),
       ],

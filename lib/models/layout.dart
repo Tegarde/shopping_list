@@ -1,6 +1,11 @@
 class Layout {
-  const Layout({required this.name, required this.aisles});
+  const Layout({
+    this.id,
+    required this.name,
+    required this.aisles,
+  });
 
+  final String? id;
   final String name;
   final List<Aisle> aisles;
 }

@@ -52,7 +52,7 @@ class ItemProvider extends StateNotifier<List<Item>> {
           'name': item.name,
           'name_lower': item.name.toLowerCase(),
           'availableQuantity': item.availableQuantity,
-          'category': item.category,
+          'category': item.category.name,
           'neededQuantity': item.neededQuantity,
           'thresholdQuantity': item.thresholdQuantity,
         });

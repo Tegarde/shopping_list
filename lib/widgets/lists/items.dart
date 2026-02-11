@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/models/category.dart';
+import 'package:shopping_list/models/item.dart';
 import 'package:shopping_list/providers/items_provider.dart';
 import 'package:shopping_list/widgets/empty_message.dart';
 import 'package:shopping_list/widgets/forms/create_item_form.dart';
 import 'package:shopping_list/widgets/cards/item_card.dart';
+import 'package:shopping_list/widgets/forms/edit_item_form.dart';
 
 class ItemsList extends ConsumerStatefulWidget {
   const ItemsList({super.key, required this.index});
@@ -37,6 +39,17 @@ class _ItemsListState extends ConsumerState<ItemsList> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) => CreateItemScreen(category: category),
+    );
+  }
+
+  void _navigateToEditItem(Item item) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => EditItemScreen(item: item),
     );
   }
 
@@ -106,12 +119,15 @@ class _ItemsListState extends ConsumerState<ItemsList> {
             itemCount: categoryItems.length,
             itemBuilder: (context, itemIndex) {
               final item = categoryItems[itemIndex];
-              return ItemCard(
-                item: item,
-                isInShoppingList: false,
-                onInteraction: () {
-                  _deleteItem(item.id!);
-                },
+              return InkWell(
+                onTap: () => _navigateToEditItem(item),
+                child: ItemCard(
+                  item: item,
+                  isInShoppingList: false,
+                  onInteraction: () {
+                    _deleteItem(item.id!);
+                  },
+                ),
               );
             },
           );

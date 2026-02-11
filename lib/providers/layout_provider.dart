@@ -31,6 +31,7 @@ class LayoutProvider extends StateNotifier<List<Layout>> {
     state = layouts.docs.map((doc) {
       final data = doc.data();
       return Layout(
+        id: doc.id,
         name: data['name'] as String,
         aisles: (data['aisles'] as List).map((aisle) {
           return Aisle(
@@ -44,18 +45,32 @@ class LayoutProvider extends StateNotifier<List<Layout>> {
     }).toList();
   }
 
-  Future<void> deleteLayout(String name) async {
-    final snapshots = await FirebaseFirestore.instance
+  Future<void> updateLayout(Layout layout) async {
+    if (layout.id == null) return;
+    
+    await FirebaseFirestore.instance
         .collection('layouts')
-        .where('name', isEqualTo: name)
-        .get();
-    for (final doc in snapshots.docs) {
-      await doc.reference.delete();
-    }
+        .doc(layout.id)
+        .update({
+          'name': layout.name,
+          'name_lower': layout.name.toLowerCase(),
+          'aisles': [
+            ...layout.aisles.map((aisle) {
+              return {'name': aisle.name, 'categories': aisle.categories};
+            }),
+          ],
+        });
+    await loadLayouts();
+  }
+
+  Future<void> deleteLayout(String layoutId) async {
+    await FirebaseFirestore.instance
+        .collection('layouts')
+        .doc(layoutId)
+        .delete();
     await loadLayouts();
   }
 }
-
 final layoutProvider = StateNotifierProvider<LayoutProvider, List<Layout>>(
   (ref) => LayoutProvider(),
 );
