@@ -3,9 +3,11 @@ import 'package:dart_openai/dart_openai.dart';
 import 'package:shopping_list/models/item.dart';
 import 'package:shopping_list/models/layout.dart';
 
+const apiKey = String.fromEnvironment('GROQ_API_KEY');
+
 class GroqService {
   GroqService() {
-    final apiKey = String.fromEnvironment('GROQ_API_KEY');
+    
     if (apiKey == null || apiKey.isEmpty) {
       throw Exception('GROQ_API_KEY not found in environment variables');
     }
