@@ -1,15 +1,15 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:shopping_list/widgets/category_dropdown.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shopping_list/widgets/layout_dropdown.dart';
+import 'package:shopping_list/models/layout.dart';
+import 'package:shopping_list/providers/selected_layout_provider.dart';
 
-class SideDrawer extends StatelessWidget {
+class SideDrawer extends ConsumerWidget {
   const SideDrawer({super.key});
 
-  
-
   @override
-  Widget build(BuildContext context) {
-    String selectedCategory = '';
+  Widget build(BuildContext context, WidgetRef ref) {
     return Drawer(
       backgroundColor: Theme.of(context).colorScheme.primary,
       child: Column(
@@ -45,8 +45,8 @@ class SideDrawer extends StatelessWidget {
               ],
             ),
           ),
-          CategoryDropdown(onCategorySelected: (cat) {
-            selectedCategory = cat;
+          LayoutDropdown(onLayoutSelected: (layout) {
+            ref.read(selectedLayoutProvider.notifier).select(layout);
           }),
           Spacer(),
           Padding(

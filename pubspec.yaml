@@ -41,6 +41,8 @@ dependencies:
   google_fonts: ^6.3.3
   material_color_utilities: ^0.11.1
   flutter_launcher_icons: ^0.14.4
+  flutter_dotenv: ^5.1.0
+  dart_openai: ^6.1.1
 
 flutter_icons:
   android: true
@@ -70,6 +72,7 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
+    - .env
     - assets/logo-nobg.png
     - assets/vegetais.jpg
     - assets/frutas.jpg
@@ -107,3 +110,4 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+    - .env
