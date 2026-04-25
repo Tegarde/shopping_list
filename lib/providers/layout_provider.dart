@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shopping_list/models/layout.dart';
 
 class LayoutProvider extends StateNotifier<List<Layout>> {
-  LayoutProvider() : super([]);
+  LayoutProvider() : super([]) {
+    // Load layouts as soon as the provider is created so the drawer can show them
+    loadLayouts().catchError((_) {});
+  }
 
   Future<void> addLayout(Layout layout) async {
     await FirebaseFirestore.instance.collection('layouts').add({

@@ -4,12 +4,41 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/widgets/layout_dropdown.dart';
 import 'package:shopping_list/models/layout.dart';
 import 'package:shopping_list/providers/selected_layout_provider.dart';
+import 'package:shopping_list/providers/search_provider.dart';
 
-class SideDrawer extends ConsumerWidget {
+class SideDrawer extends ConsumerStatefulWidget {
   const SideDrawer({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SideDrawer> createState() => _SideDrawerState();
+}
+
+class _SideDrawerState extends ConsumerState<SideDrawer> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final searchQuery = ref.watch(searchQueryProvider);
+
+    if (_searchController.text != searchQuery) {
+      _searchController.value = _searchController.value.copyWith(
+        text: searchQuery,
+        selection: TextSelection.collapsed(offset: searchQuery.length),
+      );
+    }
+
     return Drawer(
       backgroundColor: Theme.of(context).colorScheme.primary,
       child: Column(
@@ -45,9 +74,55 @@ class SideDrawer extends ConsumerWidget {
               ],
             ),
           ),
-          LayoutDropdown(onLayoutSelected: (layout) {
-            ref.read(selectedLayoutProvider.notifier).select(layout);
-          }),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => ref.read(searchQueryProvider.notifier).setQuery(value),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.onPrimary.withOpacity(0.08),
+                hintText: 'Pesquisar itens',
+                prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.onPrimary),
+                suffixIcon: IconButton(
+                  icon: Icon(Icons.clear, color: Theme.of(context).colorScheme.onPrimary),
+                  onPressed: () => ref.read(searchQueryProvider.notifier).setQuery(''),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Divider(
+              color: Theme.of(context).colorScheme.onPrimary.withOpacity(0.4),
+              thickness: 1,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(
+                'Seleciona um hipermercado',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.secondaryFixed,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: LayoutDropdown(onLayoutSelected: (layout) {
+              ref.read(selectedLayoutProvider.notifier).select(layout);
+            }),
+          ),
           Spacer(),
           Padding(
             padding: const EdgeInsets.all(20),

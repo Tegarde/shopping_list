@@ -14,39 +14,41 @@ class LayoutDropdown extends ConsumerWidget {
     final layouts = ref.watch(layoutProvider);
     final selectedLayout = ref.watch(selectedLayoutProvider);
 
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: DropdownMenu<Layout?>(
-        initialSelection: selectedLayout,
-        inputDecorationTheme: InputDecorationTheme(
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(10)),
-            borderSide: BorderSide(
-              color: Theme.of(context).colorScheme.primary,
-              width: 1.5,
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(10)),
-            borderSide: BorderSide(color: Colors.blue, width: 2),
+    return DropdownMenu<Layout?>(
+      initialSelection: selectedLayout,
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Theme.of(context).colorScheme.onPrimary.withOpacity(0.08),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(10)),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.primary,
+            width: 1.5,
           ),
         ),
-        width: double.infinity,
-        menuStyle: MenuStyle(
-          maximumSize: WidgetStatePropertyAll(Size.fromWidth(280)),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(10)),
+          borderSide: BorderSide(color: Colors.blue, width: 2),
         ),
-        hintText: 'Select a layout',
-        onSelected: onLayoutSelected,
-        dropdownMenuEntries: [
-          DropdownMenuEntry(value: null, label: 'None'),
-          ...layouts.map((layout) {
-            return DropdownMenuEntry(value: layout, label: layout.name);
-          }),
-        ],
       ),
+      width: double.infinity,
+      menuStyle: MenuStyle(
+        backgroundColor: MaterialStatePropertyAll(
+          Theme.of(context).colorScheme.surface,
+        ),
+        maximumSize: WidgetStatePropertyAll(Size.fromWidth(280)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      ),
+      hintText: 'Seleciona um hipermercado',
+      onSelected: onLayoutSelected,
+      dropdownMenuEntries: [
+        DropdownMenuEntry(value: null, label: 'Nenhum'),
+        ...layouts.map((layout) {
+          return DropdownMenuEntry(value: layout, label: layout.name);
+        }),
+      ],
     );
   }
 }
