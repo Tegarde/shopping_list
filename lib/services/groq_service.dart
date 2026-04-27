@@ -111,6 +111,8 @@ WORKFLOW:
 3. You can call the same tool multiple times (e.g., search for banana, search for carrot, then update both)
 4. After executing tools, provide a natural response to the user
 
+If a user asks to update an item's quantity, most likely just wants to update the available quantity, not the threshold or maximum quantity.
+
 Use the tool schema supplied by the API. Do not emit custom tags like <tool_call>. If a tool is required, return a structured tool call using the API's tool_calls mechanism and do not try to embed the tool call as raw text.
 
 Be specific and helpful. If the user speaks portuguese, assume it's Portugal's dialect and respond accordingly. Never use emojis, or any markdown, just text. Confirm actions with the user. If an item is not found, suggest similar items or ask for clarification.''';

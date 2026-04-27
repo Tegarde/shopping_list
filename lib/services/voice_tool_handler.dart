@@ -169,8 +169,8 @@ class VoiceToolHandler {
       final result = {
         'name': updatedItem.name,
         'quantity': updatedItem.availableQuantity,
-        'quantity_bought': updatedItem.neededQuantity,
-        'quantity_used': updatedItem.thresholdQuantity,
+        'quantity_threshold': updatedItem.neededQuantity,
+        'maximum_quantity': updatedItem.thresholdQuantity,
       };
 
       return ToolResult(toolName: 'update_item', result: result, success: true);
@@ -281,16 +281,16 @@ class VoiceToolHandler {
                     'type': 'number',
                     'description': 'The available quantity of the item',
                   },
-                  'quantity_bought': {
+                  'quantity_threshold': {
                     'type': 'number',
-                    'description': 'The quantity needed to buy',
+                    'description': 'The minimum quantity a user has before they need to buy more',
                   },
-                  'quantity_used': {
+                  'maximum_quantity': {
                     'type': 'number',
-                    'description': 'The threshold quantity',
+                    'description': 'The maximum quantity a user wants to have after a purchase',
                   },
                 },
-                'required': ['quantity', 'quantity_bought', 'quantity_used'],
+                'required': ['quantity', 'quantity_threshold', 'maximum_quantity'],
               },
             },
             'required': ['name', 'quantities'],
