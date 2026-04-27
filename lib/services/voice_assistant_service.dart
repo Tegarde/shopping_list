@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shopping_list/providers/items_provider.dart';
 import 'package:shopping_list/services/groq_service.dart';
@@ -32,7 +34,7 @@ class VoiceAssistantService {
         throw Exception('TTS not available');
       }
 
-      _flutterTts.setLanguage('pt-PT'); // Portuguese
+      _flutterTts.setLanguage('pt-PT');
 
       _isInitialized = true;
     } catch (e) {
@@ -98,8 +100,8 @@ class VoiceAssistantService {
 
         // Call Groq with tool schema
         final response = await groqService.processVoiceAssistantRequest(
-          userMessage: iteration == 1 ? userMessage : 'Please continue',
-          tools: VoiceToolHandler.getToolsSchema(),
+          userMessage: iteration == 1 ? userMessage : null,
+          tools: VoiceToolHandler.getTools(),
           conversationHistory: _conversationHistory,
         );
 
@@ -113,15 +115,18 @@ class VoiceAssistantService {
           break;
         }
 
-        // Execute tool calls
         if (response.toolCalls.isNotEmpty) {
+          // Record the assistant tool call request in history so the model can continue from it.
+          _conversationHistory.add({
+            'role': 'assistant',
+            'content': response.textResponse ?? '',
+            'tool_calls': response.toolCalls,
+          });
+
           // Reload items before tool execution
           await itemProvider.loadItems();
-          
-          // Get the current items using the public getter
           final allItems = itemProvider.getItems();
 
-          // Create tool handler with current items
           final toolHandler = VoiceToolHandler(
             items: allItems,
             onUpdateItem: (item) async {
@@ -132,26 +137,29 @@ class VoiceAssistantService {
 
           final toolResults = <Map<String, dynamic>>[];
 
-          for (final toolCall in response.toolCalls) {
+          for (var index = 0; index < response.toolCalls.length; index++) {
+            final toolCall = response.toolCalls[index];
+            final rawToolCall = response.rawToolCalls[index];
             final toolCallObj = ToolCall.fromJson(toolCall);
             final result = await toolHandler.executeTool(toolCallObj);
             toolResults.add(result.toJson());
+
+            final toolResultText = result.success
+                ? jsonEncode(result.result)
+                : result.error ?? 'Tool execution failed';
+
+            _conversationHistory.add({
+              'role': 'tool',
+              'content': toolResultText,
+              'tool_call_id': rawToolCall.id,
+            });
           }
 
-          // Add tool results to conversation history
-          _conversationHistory.add({
-            'role': 'assistant',
-            'content': 'Executing tools: ${response.toolCalls.map((tc) => tc['name']).join(', ')}',
-            'tool_calls': response.toolCalls,
-          });
+          // Continue the conversation after executing tool calls.
+          continue;
+        }
 
-          _conversationHistory.add({
-            'role': 'user',
-            'content': 'Tool results: ${toolResults.map((tr) => '${tr['tool_name']}: ${tr['result']}').join(', ')}',
-            'tool_results': toolResults,
-          });
-        } else if (response.textResponse != null) {
-          // Text response without tool calls
+        if (response.textResponse != null) {
           finalResponse = response.textResponse!;
           _conversationHistory.add({
             'role': 'assistant',
