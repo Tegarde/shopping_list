@@ -19,7 +19,6 @@ class ToolCallResponse {
 
 class GroqService {
   GroqService() {
-    
     if (apiKey.isEmpty) {
       throw Exception('GROQ_API_KEY not found in environment variables');
     }
@@ -37,12 +36,14 @@ class GroqService {
   }) async {
     try {
       final systemPrompt = _buildVoiceAssistantSystemPrompt();
-      
+
       final messages = <OpenAIChatCompletionChoiceMessageModel>[
         OpenAIChatCompletionChoiceMessageModel(
           role: OpenAIChatMessageRole.system,
           content: [
-            OpenAIChatCompletionChoiceMessageContentItemModel.text(systemPrompt),
+            OpenAIChatCompletionChoiceMessageContentItemModel.text(
+              systemPrompt,
+            ),
           ],
         ),
         ...conversationHistory.map((msg) {
@@ -50,8 +51,8 @@ class GroqService {
             role: msg['role'] == 'user'
                 ? OpenAIChatMessageRole.user
                 : msg['role'] == 'assistant'
-                    ? OpenAIChatMessageRole.assistant
-                    : OpenAIChatMessageRole.system,
+                ? OpenAIChatMessageRole.assistant
+                : OpenAIChatMessageRole.system,
             content: [
               OpenAIChatCompletionChoiceMessageContentItemModel.text(
                 msg['content'] as String,
@@ -72,6 +73,7 @@ class GroqService {
         messages: messages,
         temperature: 0.7,
         maxTokens: 2048,
+        toolChoice: 'auto',
       );
 
       final content = chatCompletion.choices.first.message.content;
@@ -84,7 +86,7 @@ class GroqService {
       }
 
       final textContent = content.first.text ?? '';
-      
+
       // Parse for tool calls in the response
       final toolCalls = _parseToolCalls(textContent);
 
