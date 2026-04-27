@@ -15,6 +15,8 @@ class VoiceAssistantService {
 
   List<Map<String, dynamic>> _conversationHistory = [];
   bool _isInitialized = false;
+  bool _isListening = false;
+  String _lastRecognizedWords = '';
 
   VoiceAssistantService({
     required this.groqService,
@@ -36,46 +38,67 @@ class VoiceAssistantService {
 
       _flutterTts.setLanguage('pt-PT');
 
+      // Initialize speech recognition once
+      final speechAvailable = await _speechToText.initialize(
+        onStatus: _onSpeechStatus,
+        onError: _onSpeechError,
+      );
+
+      if (!speechAvailable) {
+        throw Exception('Speech recognition not available');
+      }
+
       _isInitialized = true;
     } catch (e) {
       throw Exception('Failed to initialize voice assistant: $e');
     }
   }
 
-  /// Start listening to user's voice
-  Future<String?> startListening() async {
+  void _onSpeechStatus(String status) {
+    _isListening = status == 'listening';
+  }
+
+  void _onSpeechError(dynamic error) {
+    print('Speech recognition error: $error');
+  }
+
+  /// Start listening to user's voice with continuous recognition
+  Future<void> startListening(Function(String) onResult) async {
     if (!_isInitialized) {
       throw Exception('Voice assistant not initialized');
     }
 
+    if (_isListening) return;
+
     try {
-      final available = await _speechToText.initialize(
-        onStatus: (status) {},
-        onError: (error) {},
-      );
+      _lastRecognizedWords = '';
 
-      if (!available) {
-        throw Exception('Speech recognition not available');
-      }
-
-      String? result;
-      _speechToText.listen(
-        onResult: (recognitionResult) {
-          result = recognitionResult.recognizedWords;
+      await _speechToText.listen(
+        onResult: (result) {
+          _lastRecognizedWords = result.recognizedWords;
+          if (result.finalResult) {
+            onResult(_lastRecognizedWords);
+          }
         },
+        listenFor: const Duration(seconds: 30), // Maximum listening time
+        pauseFor: const Duration(seconds: 3), // Stop after 3 seconds of silence
+        partialResults: true, // Get partial results for better responsiveness
+        cancelOnError: true,
+        listenMode: stt.ListenMode.confirmation, // Better for short commands
+        onDevice: true, // Use on-device recognition for faster response
       );
-
-      return result;
     } catch (e) {
       throw Exception('Failed to start listening: $e');
     }
   }
 
-  /// Stop listening and return transcribed text
+  /// Stop listening and return the final transcribed text
   Future<String> stopListening() async {
-    _speechToText.stop();
-    await Future.delayed(const Duration(milliseconds: 500));
-    return _speechToText.lastRecognizedWords;
+    if (!_isListening) return _lastRecognizedWords;
+
+    await _speechToText.stop();
+    // No artificial delay needed - speech recognition stops immediately
+    return _lastRecognizedWords;
   }
 
   /// Process the user's voice input and handle tool calling
