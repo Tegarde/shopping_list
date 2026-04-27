@@ -17,41 +17,7 @@ class NewLayoutScreen extends StatelessWidget {
           ],
         ),
       ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          elevation: 1,
-          title: Row(
-            children: [
-              Icon(
-                Icons.layers,
-                color: Theme.of(context).colorScheme.onPrimary,
-                size: 26,
-              ),
-              const SizedBox(width: 14),
-              Text(
-                'Novo Hipermercado',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: Theme.of(context).colorScheme.onTertiaryFixedVariant,
-          centerTitle: false,
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-            onPressed: () => Navigator.of(context).pop(),
-            tooltip: "Voltar",
-          ),
-        ),
-        body: LayoutForm(),
-      ),
+      child: LayoutForm(),
     );
   }
 }

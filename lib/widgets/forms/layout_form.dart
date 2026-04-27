@@ -50,143 +50,163 @@ class _LayoutFormState extends ConsumerState<LayoutForm> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Layout Name Input
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.95),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Text("Adicionar Hipermercado"),
+          ],
+        ),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Layout Name Input
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.95),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: TextField(
+                controller: layoutNameController,
+                decoration: InputDecoration(
+                  labelText: "Nome do Hipermercado",
+                  hintText: "Ex: Continente",
+                  prefixIcon: Icon(
+                    Icons.store,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  floatingLabelBehavior: FloatingLabelBehavior.never,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withOpacity(0.3),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withOpacity(0.3),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.primary,
+                      width: 2,
+                    ),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 18,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // Aisles Section Header
+            Row(
+              children: [
+                Icon(
+                  Icons.layers,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 24,
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  "Corredores",
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
               ],
             ),
-            child: TextField(
-              controller: layoutNameController,
-              decoration: InputDecoration(
-                labelText: "Nome do Hipermercado",
-                hintText: "Ex: Continente",
-                prefixIcon: Icon(Icons.store, color: Theme.of(context).colorScheme.primary),
-                floatingLabelBehavior: FloatingLabelBehavior.never,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+            const SizedBox(height: 16),
+
+            // Aisles List
+            ...aisles.map((e) {
+              final index = aisles.indexOf(e);
+              return AisleForm(formData: e, onRemove: () => removeAisle(index));
+            }),
+
+            const SizedBox(height: 16),
+
+            // Add Aisle Button
+            if (!_isLoading)
+              ElevatedButton.icon(
+                onPressed: () => addAisle(aisles.length),
+                icon: const Icon(Icons.add),
+                label: const Text("Adicionar corredor"),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  backgroundColor: Theme.of(context).colorScheme.secondary,
+                  foregroundColor: Theme.of(context).colorScheme.onSecondary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
-                  ),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 18,
-                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 28),
-          
-          // Aisles Section Header
-          Row(
-            children: [
-              Icon(Icons.layers, color: Theme.of(context).colorScheme.primary, size: 24),
-              const SizedBox(width: 12),
-              Text(
-                "Corredores",
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          
-          // Aisles List
-          ...aisles.map((e) {
-            final index = aisles.indexOf(e);
-            return AisleForm(
-              formData: e,
-              onRemove: () => removeAisle(index),
-            );
-          }),
-          
-          const SizedBox(height: 16),
-          
-          // Add Aisle Button
-          if (!_isLoading)
-            ElevatedButton.icon(
-              onPressed: () => addAisle(aisles.length),
-              icon: const Icon(Icons.add),
-              label: const Text("Adicionar corredor"),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                backgroundColor: Theme.of(context).colorScheme.secondary,
-                foregroundColor: Theme.of(context).colorScheme.onSecondary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-          
-          // Loading Indicator
-          if (_isLoading)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32),
-              child: Center(
-                child: SizedBox(
-                  width: 50,
-                  height: 50,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      Theme.of(context).colorScheme.primary,
+
+            // Loading Indicator
+            if (_isLoading)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 32),
+                child: Center(
+                  child: SizedBox(
+                    width: 50,
+                    height: 50,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Theme.of(context).colorScheme.primary,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          
-          const SizedBox(height: 24),
-          
-          // Save Button
-          if (!_isLoading)
-            ElevatedButton.icon(
-              icon: const Icon(Icons.save),
-              onPressed: _isNameFilled ? saveLayout : null,
-              label: const Text("Gravar hipermercado"),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                backgroundColor: _isNameFilled 
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).colorScheme.primary.withOpacity(0.5),
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+
+            const SizedBox(height: 24),
+
+            // Save Button
+            if (!_isLoading)
+              ElevatedButton.icon(
+                icon: const Icon(Icons.save),
+                onPressed: _isNameFilled ? saveLayout : null,
+                label: const Text("Adicionar hipermercado"),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  backgroundColor: _isNameFilled
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.primary.withOpacity(0.5),
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  elevation: _isNameFilled ? 4 : 0,
                 ),
-                elevation: _isNameFilled ? 4 : 0,
               ),
-            ),
-          
-          const SizedBox(height: 12),
-        ],
+
+            const SizedBox(height: 12),
+          ],
+        ),
       ),
     );
   }
