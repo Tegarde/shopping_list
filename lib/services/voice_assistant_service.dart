@@ -32,7 +32,7 @@ class VoiceAssistantService {
         throw Exception('TTS not available');
       }
 
-      _flutterTts.setLanguage('pt-BR'); // Portuguese
+      _flutterTts.setLanguage('pt-PT'); // Portuguese
 
       _isInitialized = true;
     } catch (e) {

@@ -121,7 +121,7 @@ TOOL CALL EXAMPLES:
 - To update bananas to have quantity 3, quantity_bought 2, quantity_used 1:
 <tool_call>{"name": "update_item", "arguments": {"name": "bananas", "quantities": {"quantity": 3, "quantity_bought": 2, "quantity_used": 1}}}</tool_call>
 
-Be conversational and helpful. Confirm actions with the user. If an item is not found, suggest similar items or ask for clarification.''';
+Be specific and helpful. Never use emojis, just text. Confirm actions with the user. If an item is not found, suggest similar items or ask for clarification.''';
   }
 
   /// Parses tool calls from Groq's response
