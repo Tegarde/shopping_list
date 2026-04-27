@@ -45,7 +45,7 @@ class GroqService {
       final toolsSchema = VoiceToolHandler.getToolsSchema();
 
       final requestBody = {
-        'model': 'llama-3.1-8b-instant',
+        'model': 'openai/gpt-oss-20b',
         'messages': messages,
         'temperature': 0.7,
         'max_tokens': 2048,
@@ -117,6 +117,7 @@ RULES:
 
 Keep responses short, direct, and precise
 Only update available quantity unless explicitly asked to change threshold or maximum
+When updating any quantity, still include the other quantities in the update_item call, as they are, to avoid unintended changes.
 Do not confirm actions unless necessary. If the user asks for an update, perform it without confirmation
 If an item is not found, suggest similar items or ask a short clarification
 If the user speaks Portuguese, respond in European Portuguese
@@ -244,7 +245,7 @@ Rules:
 
   Future<String> _callGroq(String prompt) async {
     final chatCompletion = await OpenAI.instance.chat.create(
-      model: 'llama-3.1-8b-instant',
+      model: 'openai/gpt-oss-20b',
       messages: [
         OpenAIChatCompletionChoiceMessageModel(
           role: OpenAIChatMessageRole.user,
