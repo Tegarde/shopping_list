@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/models/item.dart';
 import 'package:shopping_list/providers/items_provider.dart';
+import 'package:shopping_list/widgets/quantity_input_field.dart';
 
 class EditItemScreen extends ConsumerStatefulWidget {
   const EditItemScreen({super.key, required this.item});
@@ -211,28 +212,25 @@ class _EditItemScreenState extends ConsumerState<EditItemScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              _buildInputField(
+              QuantityInputField(
                 controller: _availableQuantityController,
                 label: 'Quantidade Disponível',
                 hint: '0.0',
                 icon: Icons.inventory_2,
-                isNumeric: true,
               ),
               const SizedBox(height: 12),
-              _buildInputField(
+              QuantityInputField(
                 controller: _thresholdQuantityController,
                 label: 'Quantidade Mínima',
                 hint: '0.0',
                 icon: Icons.warning,
-                isNumeric: true,
               ),
               const SizedBox(height: 12),
-              _buildInputField(
+              QuantityInputField(
                 controller: _neededQuantityController,
                 label: 'Quantidade Necessária',
                 hint: '0.0',
                 icon: Icons.add_circle,
-                isNumeric: true,
               ),
               const SizedBox(height: 32),
 
