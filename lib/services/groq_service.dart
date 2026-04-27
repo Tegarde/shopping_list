@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:dart_openai/dart_openai.dart';
 import 'package:shopping_list/models/item.dart';
 import 'package:shopping_list/models/layout.dart';
+import 'package:shopping_list/services/voice_tool_handler.dart';
 
 const apiKey = String.fromEnvironment('GROQ_API_KEY');
 
@@ -30,7 +32,7 @@ class GroqService {
     OpenAI.requestsTimeOut = const Duration(seconds: 60);
   }
 
-  /// Processes voice assistant requests with tool calling support
+  /// Processes voice assistant requests with tool calling support using direct HTTP
   Future<ToolCallResponse> processVoiceAssistantRequest({
     required String? userMessage,
     required List<OpenAIToolModel> tools,
@@ -39,38 +41,56 @@ class GroqService {
     try {
       final systemPrompt = _buildVoiceAssistantSystemPrompt();
 
-      final messages = _buildMessages(userMessage, conversationHistory, systemPrompt);
+      final messages = _buildMessagesForHttp(userMessage, conversationHistory, systemPrompt);
+      final toolsSchema = VoiceToolHandler.getToolsSchema();
 
-      final chatCompletion = await OpenAI.instance.chat.create(
-        model: 'openai/gpt-oss-20b',
-        messages: messages,
-        temperature: 0.7,
-        maxTokens: 2048,
-        tools: tools,
-        toolChoice: 'auto',
+      final requestBody = {
+        'model': 'llama-3.1-8b-instant',
+        'messages': messages,
+        'temperature': 0.7,
+        'max_tokens': 2048,
+        'tools': toolsSchema,
+        'tool_choice': 'auto',
+      };
+
+      final response = await http.post(
+        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer $apiKey',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(requestBody),
       );
 
-      final assistantMessage = chatCompletion.choices.first.message;
-      final textContent = assistantMessage.content
-              ?.map((item) => item.text)
-              .where((text) => text != null && text.isNotEmpty)
-              .join(' ') ??
-          '';
+      if (response.statusCode != 200) {
+        throw Exception('Groq API error: ${response.statusCode} - ${response.body}');
+      }
 
-      final rawToolCalls = assistantMessage.toolCalls ?? [];
+      final responseData = jsonDecode(response.body);
+      final choice = responseData['choices'][0];
+      final message = choice['message'];
+
+      final textContent = message['content'] ?? '';
+
+      final rawToolCalls = message['tool_calls'] as List<dynamic>? ?? [];
       final parsedToolCalls = rawToolCalls.map((toolCall) {
         return {
-          'id': toolCall.id,
-          'name': toolCall.function.name,
-          'type': toolCall.type,
-          'arguments': _parseToolArguments(toolCall.function.arguments),
+          'id': toolCall['id'],
+          'name': toolCall['function']['name'],
+          'type': toolCall['type'],
+          'arguments': _parseToolArguments(toolCall['function']['arguments']),
         };
+      }).toList();
+
+      // Convert raw tool calls back to OpenAIResponseToolCall objects for compatibility
+      final openaiToolCalls = rawToolCalls.map((toolCall) {
+        return OpenAIResponseToolCall.fromMap(toolCall);
       }).toList();
 
       return ToolCallResponse(
         textResponse: parsedToolCalls.isEmpty ? textContent : null,
         toolCalls: parsedToolCalls,
-        rawToolCalls: rawToolCalls,
+        rawToolCalls: openaiToolCalls,
         hasMoreSteps: parsedToolCalls.isNotEmpty,
       );
     } catch (e) {
@@ -114,80 +134,57 @@ Be specific and helpful. If the user speaks portuguese, assume it's Portugal's d
     return arguments;
   }
 
-  List<OpenAIChatCompletionChoiceMessageModel> _buildMessages(
+  List<Map<String, dynamic>> _buildMessagesForHttp(
     String? userMessage,
     List<Map<String, dynamic>> conversationHistory,
     String systemPrompt,
   ) {
-    final messages = <OpenAIChatCompletionChoiceMessageModel>[
-      OpenAIChatCompletionChoiceMessageModel(
-        role: OpenAIChatMessageRole.system,
-        content: [
-          OpenAIChatCompletionChoiceMessageContentItemModel.text(
-            systemPrompt,
-          ),
-        ],
-      ),
-      ...conversationHistory.map(_convertHistoryMessage),
+    final messages = <Map<String, dynamic>>[
+      {
+        'role': 'system',
+        'content': systemPrompt,
+      },
+      ...conversationHistory.map(_convertHistoryMessageForHttp),
     ];
 
     if (userMessage != null && userMessage.isNotEmpty) {
-      messages.add(
-        OpenAIChatCompletionChoiceMessageModel(
-          role: OpenAIChatMessageRole.user,
-          content: [
-            OpenAIChatCompletionChoiceMessageContentItemModel.text(userMessage),
-          ],
-        ),
-      );
+      messages.add({
+        'role': 'user',
+        'content': userMessage,
+      });
     }
 
     return messages;
   }
 
-  OpenAIChatCompletionChoiceMessageModel _convertHistoryMessage(
-      Map<String, dynamic> msg) {
-    final role = msg['role'] == 'user'
-        ? OpenAIChatMessageRole.user
-        : msg['role'] == 'assistant'
-            ? OpenAIChatMessageRole.assistant
-            : OpenAIChatMessageRole.tool;
-
-    final content = msg['content'] != null
-        ? [
-            OpenAIChatCompletionChoiceMessageContentItemModel.text(
-              msg['content'] as String,
-            ),
-          ]
-        : null;
-
-    final toolCallsRaw = msg['tool_calls'] as List<dynamic>?;
-    if (role == OpenAIChatMessageRole.assistant && toolCallsRaw != null) {
-      final toolCalls = toolCallsRaw
-          .cast<Map<String, dynamic>>()
-          .map(OpenAIResponseToolCall.fromMap)
-          .toList();
-
-      return OpenAIChatCompletionChoiceMessageModel(
-        role: role,
-        content: content,
-        toolCalls: toolCalls,
-      );
-    }
-
+  Map<String, dynamic> _convertHistoryMessageForHttp(Map<String, dynamic> msg) {
+    final role = msg['role'];
+    final content = msg['content'] as String?;
+    final toolCalls = msg['tool_calls'] as List<dynamic>?;
     final toolCallId = msg['tool_call_id'] as String?;
-    if (role == OpenAIChatMessageRole.tool && toolCallId != null) {
-      return RequestFunctionMessage(
-        role: role,
-        content: content,
-        toolCallId: toolCallId,
-      );
+    final name = msg['name'] as String?;
+
+    if (role == 'assistant' && toolCalls != null) {
+      return {
+        'role': role,
+        'content': content,
+        'tool_calls': toolCalls,
+      };
     }
 
-    return OpenAIChatCompletionChoiceMessageModel(
-      role: role,
-      content: content,
-    );
+    if (role == 'tool' && toolCallId != null) {
+      return {
+        'role': role,
+        'content': content,
+        'tool_call_id': toolCallId,
+        'name': name,
+      };
+    }
+
+    return {
+      'role': role,
+      'content': content,
+    };
   }
 
   /// Sorts shopping list items according to market layout using Groq
@@ -238,7 +235,7 @@ Rules:
 
   Future<String> _callGroq(String prompt) async {
     final chatCompletion = await OpenAI.instance.chat.create(
-      model: 'openai/gpt-oss-20b',
+      model: 'llama-3.1-8b-instant',
       messages: [
         OpenAIChatCompletionChoiceMessageModel(
           role: OpenAIChatMessageRole.user,

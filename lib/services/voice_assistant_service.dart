@@ -120,7 +120,14 @@ class VoiceAssistantService {
           _conversationHistory.add({
             'role': 'assistant',
             'content': response.textResponse ?? '',
-            'tool_calls': response.toolCalls,
+            'tool_calls': response.rawToolCalls.map((toolCall) => {
+              'id': toolCall.id,
+              'type': toolCall.type,
+              'function': {
+                'name': toolCall.function.name,
+                'arguments': toolCall.function.arguments,
+              },
+            }).toList(),
           });
 
           // Reload items before tool execution
@@ -152,6 +159,7 @@ class VoiceAssistantService {
               'role': 'tool',
               'content': toolResultText,
               'tool_call_id': rawToolCall.id,
+              'name': rawToolCall.function.name,
             });
           }
 
