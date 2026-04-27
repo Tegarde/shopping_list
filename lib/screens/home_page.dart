@@ -4,6 +4,7 @@ import 'package:shopping_list/widgets/drawers/side_drawer.dart';
 import 'package:shopping_list/widgets/lists/categories.dart';
 import 'package:shopping_list/widgets/lists/layouts.dart';
 import 'package:shopping_list/widgets/lists/shopping_list.dart';
+import 'package:shopping_list/widgets/voice_fab.dart';
 
 class HomePageScreen extends StatefulWidget {
   const HomePageScreen({super.key});
@@ -80,6 +81,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
       ),
       body: activePage,
       drawer: SideDrawer(),
+      floatingActionButton: const VoiceFab(),
       bottomNavigationBar: BottomNavigationBar(
         backgroundColor: Theme.of(context).primaryColor,
         selectedItemColor: Colors.white,

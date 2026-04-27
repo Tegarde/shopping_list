@@ -97,6 +97,10 @@ class ItemProvider extends StateNotifier<List<Item>> {
         .get();
     return result.docs.isNotEmpty;
   }
+
+  List<Item> getItems() {
+    return state;
+  }
 }
 
 final itemProvider = StateNotifierProvider<ItemProvider, List<Item>>(

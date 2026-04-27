@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/widgets/layout_dropdown.dart';
-import 'package:shopping_list/models/layout.dart';
 import 'package:shopping_list/providers/selected_layout_provider.dart';
 import 'package:shopping_list/providers/search_provider.dart';
 
