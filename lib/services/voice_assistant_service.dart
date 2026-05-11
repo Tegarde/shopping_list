@@ -80,8 +80,8 @@ class VoiceAssistantService {
             onResult(_lastRecognizedWords);
           }
         },
-        listenFor: const Duration(seconds: 30), // Maximum listening time
-        pauseFor: const Duration(seconds: 3), // Stop after 3 seconds of silence
+        listenFor: const Duration(seconds: 10), // Maximum listening time
+        pauseFor: const Duration(seconds: 2), // Stop after 2 seconds of silence
         partialResults: true, // Get partial results for better responsiveness
         cancelOnError: true,
         listenMode: stt.ListenMode.confirmation, // Better for short commands

@@ -27,7 +27,7 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
     return itemsAsync.when(
       data: (allItems) {
         final lowStockItems = allItems
-            .where((item) => item.availableQuantity < item.thresholdQuantity)
+            .where((item) => item.availableQuantity <= item.thresholdQuantity)
             .toList();
 
         if (lowStockItems.isEmpty) {

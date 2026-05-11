@@ -41,6 +41,12 @@ class _VoiceFabState extends State<VoiceFab> with SingleTickerProviderStateMixin
   }
 
   Future<void> _handleVoiceInput(VoiceAssistantService voiceAssistant) async {
+    // If already listening, stop immediately on tap
+    if (_isListening) {
+      await _stopListeningManually(voiceAssistant);
+      return;
+    }
+
     try {
       setState(() {
         _isListening = true;
@@ -164,38 +170,31 @@ class _VoiceFabState extends State<VoiceFab> with SingleTickerProviderStateMixin
                 CurvedAnimation(
                     parent: _animationController, curve: Curves.easeInOut),
               ),
-              child: GestureDetector(
-                onLongPress: _isListening
-                    ? () => _stopListeningManually(voiceAssistant)
-                    : null,
-                child: FloatingActionButton(
-                  backgroundColor: _isListening
-                      ? Colors.blue
+              child: FloatingActionButton(
+                backgroundColor: _isListening
+                    ? Colors.blue
+                    : _isProcessing
+                        ? Colors.orange
+                        : _isPlaying
+                            ? Colors.green
+                            : Theme.of(context).primaryColor,
+                onPressed: () => _handleVoiceInput(voiceAssistant),
+                tooltip: _isListening
+                    ? 'Tap to stop listening'
+                    : _isProcessing
+                        ? 'Processing...'
+                        : _isPlaying
+                            ? 'Playing response...'
+                            : 'Voice Assistant - tap to speak',
+                child: Icon(
+                  _isListening
+                      ? Icons.mic
                       : _isProcessing
-                          ? Colors.orange
+                          ? Icons.hourglass_bottom
                           : _isPlaying
-                              ? Colors.green
-                              : Theme.of(context).primaryColor,
-                  onPressed: _isListening || _isProcessing || _isPlaying
-                      ? null
-                      : () => _handleVoiceInput(voiceAssistant),
-                  tooltip: _isListening
-                      ? 'Long press to stop listening'
-                      : _isProcessing
-                          ? 'Processing...'
-                          : _isPlaying
-                              ? 'Playing response...'
-                              : 'Voice Assistant (hold to speak)',
-                  child: Icon(
-                    _isListening
-                        ? Icons.mic
-                        : _isProcessing
-                            ? Icons.hourglass_bottom
-                            : _isPlaying
-                                ? Icons.volume_up
-                                : Icons.mic_none,
-                    color: Colors.white,
-                  ),
+                              ? Icons.volume_up
+                              : Icons.mic_none,
+                  color: Colors.white,
                 ),
               ),
             );
