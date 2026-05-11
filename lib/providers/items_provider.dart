@@ -75,7 +75,7 @@ class ItemProvider extends StateNotifier<List<Item>> {
 
   List<Item> getLowStockItems() {
     return state
-        .where((item) => item.availableQuantity < item.thresholdQuantity)
+        .where((item) => item.availableQuantity <= item.thresholdQuantity)
         .toList();
   }
 
