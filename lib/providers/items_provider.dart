@@ -73,20 +73,6 @@ class ItemProvider extends StateNotifier<List<Item>> {
     return state.where((item) => item.category == category).toList();
   }
 
-  List<Item> getLowStockItems() {
-    return state
-        .where((item) => item.availableQuantity <= item.thresholdQuantity)
-        .toList();
-  }
-
-  List<Item> getLowStockItemsByCategory(Category category) {
-    return state
-        .where((item) =>
-            item.category == category &&
-            item.availableQuantity < item.thresholdQuantity)
-        .toList();
-  }
-
   Future<bool> itemExists(String itemName) async {
     final result = await FirebaseFirestore.instance
         .collection('users')
