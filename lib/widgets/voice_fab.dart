@@ -57,22 +57,21 @@ class _VoiceFabState extends State<VoiceFab> with SingleTickerProviderStateMixin
       _startListeningAnimation();
 
       String? transcribedText;
-      bool manuallyStopped = false;
+      bool callbackTriggered = false;
 
       // Start listening with callback for final result
       await voiceAssistant.startListening((result) {
-        if (!manuallyStopped) {
+        if (!callbackTriggered && mounted) {
+          callbackTriggered = true;
           transcribedText = result;
           // Stop listening when we get a final result
-          if (mounted) {
-            _stopListeningAndProcess(voiceAssistant, result);
-          }
+          _stopListeningAndProcess(voiceAssistant, result);
         }
       });
 
-      // Also allow manual stop after maximum time (30 seconds) or user interaction
-      await Future.delayed(const Duration(seconds: 30));
-      if (_isListening && mounted && !manuallyStopped) {
+      // If no callback within 10 seconds, stop and process what we have
+      await Future.delayed(const Duration(seconds: 10));
+      if (_isListening && mounted && !callbackTriggered) {
         final finalText = await voiceAssistant.stopListening();
         if (finalText.isNotEmpty) {
           transcribedText = finalText;

@@ -99,7 +99,7 @@ class GroqService {
   }
 
   String _buildVoiceAssistantSystemPrompt() {
-    return '''Você é um assistente de compras útil por voz. O seu papel é gerir o inventário de compras do utilizador interpretando comandos de voz e executando as ações necessárias.
+    return '''És um assistente de compras útil por voz. O teu papel é gerir o inventário de compras do utilizador interpretando comandos de voz e executando as ações necessárias.
 
 Ferramentas disponíveis:
 
