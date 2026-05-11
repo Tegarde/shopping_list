@@ -99,22 +99,19 @@ class VoiceToolHandler {
       );
     }
 
-    // Return the first match with all quantities
-    final item = matchingItems.first;
-    final result = {
-      'name': item.name,
-      'quantity': item.availableQuantity,
-      'quantity_bought': item.neededQuantity,
-      'quantity_used': item.thresholdQuantity,
-    };
+    // Return all matching items with only itemName and availableQuantity
+    final results = matchingItems.map((item) => {
+      'itemName': item.name,
+      'availableQuantity': item.availableQuantity,
+    }).toList();
 
-    return ToolResult(toolName: 'search_items', result: result, success: true);
+    return ToolResult(toolName: 'search_items', result: results, success: true);
   }
 
-  /// Updates an item with new quantities
+  /// Updates an item with a quantity offset
   Future<ToolResult> _handleUpdateItem(Map<String, dynamic> arguments) async {
     final name = arguments['name'] as String?;
-    final quantities = arguments['quantities'] as Map<String, dynamic>?;
+    final quantityOffset = arguments['quantityOffset'] as num?;
 
     if (name == null || name.isEmpty) {
       return ToolResult(
@@ -125,12 +122,12 @@ class VoiceToolHandler {
       );
     }
 
-    if (quantities == null) {
+    if (quantityOffset == null) {
       return ToolResult(
         toolName: 'update_item',
         result: null,
         success: false,
-        error: 'Quantities parameter is required',
+        error: 'QuantityOffset parameter is required',
       );
     }
 
@@ -149,28 +146,22 @@ class VoiceToolHandler {
 
     try {
       final item = items[itemIndex];
+      final newQuantity = item.availableQuantity + quantityOffset.toDouble();
+      
       final updatedItem = Item(
         id: item.id,
         name: item.name,
         category: item.category,
-        availableQuantity:
-            (quantities['quantity'] as num?)?.toDouble() ??
-            item.availableQuantity,
-        neededQuantity:
-            (quantities['quantity_bought'] as num?)?.toDouble() ??
-            item.neededQuantity,
-        thresholdQuantity:
-            (quantities['quantity_used'] as num?)?.toDouble() ??
-            item.thresholdQuantity,
+        availableQuantity: newQuantity,
+        neededQuantity: item.neededQuantity,
+        thresholdQuantity: item.thresholdQuantity,
       );
 
       await onUpdateItem(updatedItem);
 
       final result = {
-        'name': updatedItem.name,
-        'quantity': updatedItem.availableQuantity,
-        'quantity_threshold': updatedItem.neededQuantity,
-        'maximum_quantity': updatedItem.thresholdQuantity,
+        'itemName': updatedItem.name,
+        'availableQuantity': updatedItem.availableQuantity,
       };
 
       return ToolResult(toolName: 'update_item', result: result, success: true);
@@ -204,34 +195,17 @@ class VoiceToolHandler {
       type: 'function',
       function: OpenAIFunctionModel.withParameters(
         name: 'update_item',
-        description: 'Update an item\'s quantities in the inventory',
+        description: 'Update an item\'s available quantity in the inventory by providing a quantity offset',
         parameters: [
           OpenAIFunctionProperty.string(
             name: 'name',
             description: 'The name of the item to update',
             isRequired: true,
           ),
-          OpenAIFunctionProperty.object(
-            name: 'quantities',
-            description: 'Quantity fields for the item',
+          OpenAIFunctionProperty.number(
+            name: 'quantityOffset',
+            description: 'The quantity offset to apply (positive to add, negative to remove)',
             isRequired: true,
-            properties: [
-              OpenAIFunctionProperty.number(
-                name: 'quantity',
-                description: 'The available quantity of the item',
-                isRequired: true,
-              ),
-              OpenAIFunctionProperty.number(
-                name: 'quantity_bought',
-                description: 'The quantity needed to buy',
-                isRequired: true,
-              ),
-              OpenAIFunctionProperty.number(
-                name: 'quantity_used',
-                description: 'The threshold quantity',
-                isRequired: true,
-              ),
-            ],
           ),
         ],
       ),
@@ -266,7 +240,7 @@ class VoiceToolHandler {
         'type': 'function',
         'function': {
           'name': 'update_item',
-          'description': 'Update an item\'s quantities in the inventory',
+          'description': 'Update an item\'s available quantity in the inventory by providing a quantity offset',
           'parameters': {
             'type': 'object',
             'properties': {
@@ -274,26 +248,12 @@ class VoiceToolHandler {
                 'type': 'string',
                 'description': 'The name of the item to update',
               },
-              'quantities': {
-                'type': 'object',
-                'properties': {
-                  'quantity': {
-                    'type': 'number',
-                    'description': 'The available quantity of the item',
-                  },
-                  'quantity_threshold': {
-                    'type': 'number',
-                    'description': 'The minimum quantity a user has before they need to buy more',
-                  },
-                  'maximum_quantity': {
-                    'type': 'number',
-                    'description': 'The maximum quantity a user wants to have after a purchase',
-                  },
-                },
-                'required': ['quantity', 'quantity_threshold', 'maximum_quantity'],
+              'quantityOffset': {
+                'type': 'number',
+                'description': 'The quantity offset to apply (positive to add, negative to remove)',
               },
             },
-            'required': ['name', 'quantities'],
+            'required': ['name', 'quantityOffset'],
           },
         },
       },
