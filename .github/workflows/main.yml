@@ -1,5 +1,11 @@
 name: Deploy
-on: push
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -15,8 +21,33 @@ jobs:
         run: flutter pub get
       - name: Build APK
         run: flutter build apk --dart-define="GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}" --release
+      - name: Read app version
+        id: version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version: \([^+ ]*\).*/\1/p' pubspec.yaml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-         name: flutter-apk
-         path: build/app/outputs/flutter-apk/app-release.apk
+          name: flutter-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Tag commit with app version
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="v$APP_VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null 2>&1; then
+            echo "Tag $tag already exists"
+          else
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "$tag"
+          fi
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: v${{ steps.version.outputs.version }}
+          generate_release_notes: true
+          files: build/app/outputs/flutter-apk/app-release.apk
