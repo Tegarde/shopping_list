@@ -10,6 +10,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+    }
+}
+
 android {
     namespace = "com.example.shopping_list"
     compileSdk = flutter.compileSdkVersion
@@ -18,10 +24,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
     }
 
     defaultConfig {
