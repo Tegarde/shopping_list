@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shopping_list/models/category.dart';
 import 'package:shopping_list/models/item.dart';
 import 'package:shopping_list/providers/items_provider.dart';
+import 'package:shopping_list/providers/categories_provider.dart';
 import 'package:shopping_list/widgets/empty_message.dart';
 import 'package:shopping_list/widgets/forms/create_item_form.dart';
 import 'package:shopping_list/widgets/cards/item_card.dart';
@@ -19,14 +20,13 @@ class ItemsList extends ConsumerStatefulWidget {
 }
 
 class _ItemsListState extends ConsumerState<ItemsList> {
-  late PageController _controller;
+  PageController? _controller;
   late int _currentPage;
 
   @override
   void initState() {
     super.initState();
     _currentPage = widget.index;
-    _controller = PageController(initialPage: 1000 + widget.index);
     // Load items when widget initializes
     ref.read(itemProvider.notifier).loadItems();
   }
@@ -57,9 +57,69 @@ class _ItemsListState extends ConsumerState<ItemsList> {
     ref.read(itemProvider.notifier).deleteItem(itemId);
   }
 
+  Future<void> _deleteCurrentCategory(Category category) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Apagar categoria?'),
+        content: Text('A categoria "${category.title}" será apagada.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Apagar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final categoryItems = ref
+        .read(itemProvider.notifier)
+        .getItemsByCategory(category);
+    if (categoryItems.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Não é possível apagar uma categoria com itens associados.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    try {
+      await ref.read(categoryProvider.notifier).deleteCategory(category.name);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Categoria apagada com sucesso.')),
+      );
+    } on FirebaseException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(
+        const SnackBar(content: Text('Não foi possível apagar a categoria.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final categoriesList = categories.entries.toList();
+    final categoriesList = ref.watch(categoryProvider);
+
+    if (categoriesList.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    _controller ??= PageController(
+      initialPage: 1000 - (1000 % categoriesList.length) + widget.index,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -67,13 +127,13 @@ class _ItemsListState extends ConsumerState<ItemsList> {
         title: Row(
           children: [
             Icon(
-              categoriesList[_currentPage].value['icon'] as IconData,
+              categoriesList[_currentPage].icon,
               size: 28,
               color: Theme.of(context).colorScheme.onPrimary,
             ),
             const SizedBox(width: 12),
             Text(
-              categoriesList[_currentPage].value['title']! as String,
+              categoriesList[_currentPage].title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onPrimary,
@@ -88,8 +148,16 @@ class _ItemsListState extends ConsumerState<ItemsList> {
             iconSize: 26,
             color: Theme.of(context).colorScheme.onPrimary,
             onPressed: () =>
-                _navigateToCreateItem(categoriesList[_currentPage].key),
+                _navigateToCreateItem(categoriesList[_currentPage]),
             tooltip: 'Novo item',
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            iconSize: 26,
+            color: Theme.of(context).colorScheme.onPrimary,
+            onPressed: () =>
+                _deleteCurrentCategory(categoriesList[_currentPage]),
+            tooltip: 'Apagar categoria',
           ),
         ],
       ),
@@ -99,7 +167,7 @@ class _ItemsListState extends ConsumerState<ItemsList> {
         controller: _controller,
         itemBuilder: (ctx, index) {
           final actualIndex = index % categoriesList.length;
-          final category = categoriesList[actualIndex].key;
+          final category = categoriesList[actualIndex];
 
           // Get items for the current category
           final categoryItems = ref
@@ -138,7 +206,7 @@ class _ItemsListState extends ConsumerState<ItemsList> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 }

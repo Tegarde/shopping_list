@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/screens/new_layout.dart';
+import 'package:shopping_list/providers/categories_provider.dart';
 import 'package:shopping_list/widgets/drawers/side_drawer.dart';
 import 'package:shopping_list/widgets/lists/categories.dart';
 import 'package:shopping_list/widgets/lists/layouts.dart';
 import 'package:shopping_list/widgets/lists/shopping_list.dart';
 import 'package:shopping_list/widgets/voice_fab.dart';
+import 'package:shopping_list/widgets/forms/create_category_form.dart';
 
-class HomePageScreen extends StatefulWidget {
+class HomePageScreen extends ConsumerStatefulWidget {
   const HomePageScreen({super.key});
 
   @override
-  State<HomePageScreen> createState() => _HomePageScreenState();
+  ConsumerState<HomePageScreen> createState() => _HomePageScreenState();
 }
 
-class _HomePageScreenState extends State<HomePageScreen> {
+class _HomePageScreenState extends ConsumerState<HomePageScreen> {
   int _selectedIndex = 0;
 
   final Map<String, Widget> _widgetOptions = {
@@ -22,10 +25,25 @@ class _HomePageScreenState extends State<HomePageScreen> {
     'Hipermercados': LayoutsList(),
   };
 
-  void _selectPage(int index) {
+  Future<void> _selectPage(int index) async {
     setState(() {
       _selectedIndex = index;
     });
+
+    if (index == 1) {
+      await ref.read(categoryProvider.notifier).loadCategories();
+    }
+  }
+
+  void _navigateToCreateCategory() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => const CreateCategoryScreen(),
+    );
   }
 
   @override
@@ -63,7 +81,17 @@ class _HomePageScreenState extends State<HomePageScreen> {
           ],
         ),
         centerTitle: false,
-        actions: _selectedIndex == 2
+        actions: _selectedIndex == 1
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  color: Theme.of(context).colorScheme.onPrimary,
+                  iconSize: 26,
+                  onPressed: _navigateToCreateCategory,
+                  tooltip: 'Adicionar categoria',
+                ),
+              ]
+            : _selectedIndex == 2
             ? [
                 IconButton(
                   icon: const Icon(Icons.add_home_outlined),

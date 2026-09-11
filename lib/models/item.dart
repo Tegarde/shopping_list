@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shopping_list/models/category.dart';
 
 class Item {
-  
   final String? id;
   final String name;
   final Category category;
@@ -22,10 +21,7 @@ class Item {
   factory Item.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     final categoryString = data['category'] as String;
-    final category = Category.values.firstWhere(
-      (cat) => cat.name == categoryString,
-      orElse: () => Category.outros,
-    );
+    final category = Category.fromId(categoryString);
 
     return Item(
       id: doc.id,

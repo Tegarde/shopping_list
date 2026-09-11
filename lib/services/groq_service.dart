@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:dart_openai/dart_openai.dart';
 import 'package:shopping_list/models/item.dart';
@@ -41,7 +41,11 @@ class GroqService {
     try {
       final systemPrompt = _buildVoiceAssistantSystemPrompt();
 
-      final messages = _buildMessagesForHttp(userMessage, conversationHistory, systemPrompt);
+      final messages = _buildMessagesForHttp(
+        userMessage,
+        conversationHistory,
+        systemPrompt,
+      );
       final toolsSchema = VoiceToolHandler.getToolsSchema();
 
       final requestBody = {
@@ -63,7 +67,9 @@ class GroqService {
       );
 
       if (response.statusCode != 200) {
-        throw Exception('Groq API error: ${response.statusCode} - ${response.body}');
+        throw Exception(
+          'Groq API error: ${response.statusCode} - ${response.body}',
+        );
       }
 
       final responseData = jsonDecode(response.body);
@@ -150,18 +156,12 @@ Sempre priorize a clareza e a brevidade.''';
     String systemPrompt,
   ) {
     final messages = <Map<String, dynamic>>[
-      {
-        'role': 'system',
-        'content': systemPrompt,
-      },
+      {'role': 'system', 'content': systemPrompt},
       ...conversationHistory.map(_convertHistoryMessageForHttp),
     ];
 
     if (userMessage != null && userMessage.isNotEmpty) {
-      messages.add({
-        'role': 'user',
-        'content': userMessage,
-      });
+      messages.add({'role': 'user', 'content': userMessage});
     }
 
     return messages;
@@ -175,11 +175,7 @@ Sempre priorize a clareza e a brevidade.''';
     final name = msg['name'] as String?;
 
     if (role == 'assistant' && toolCalls != null) {
-      return {
-        'role': role,
-        'content': content,
-        'tool_calls': toolCalls,
-      };
+      return {'role': role, 'content': content, 'tool_calls': toolCalls};
     }
 
     if (role == 'tool' && toolCallId != null) {
@@ -191,10 +187,7 @@ Sempre priorize a clareza e a brevidade.''';
       };
     }
 
-    return {
-      'role': role,
-      'content': content,
-    };
+    return {'role': role, 'content': content};
   }
 
   /// Sorts shopping list items according to market layout using Groq
@@ -214,7 +207,7 @@ Sempre priorize a clareza e a brevidade.''';
   String _buildPrompt(List<Item> items, Layout layout) {
     final itemsList = items
         .map((item) {
-          return '- ${item.name} (Category: ${item.category.name})';
+          return '- ${item.name} (Category: ${item.category.title})';
         })
         .join('\n');
 
@@ -289,4 +282,3 @@ Rules:
     }
   }
 }
-

@@ -57,9 +57,9 @@ class _CreateItemScreenState extends ConsumerState<CreateItemScreen> {
     // Check if item already exists
     final exists = await ref.read(itemProvider.notifier).itemExists(name);
     if (exists) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Este item já existe!')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Este item já existe!')));
       return;
     }
 
@@ -95,16 +95,17 @@ class _CreateItemScreenState extends ConsumerState<CreateItemScreen> {
         labelText: label,
         hintText: hint,
         prefixIcon: Icon(icon),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: Colors.grey[300]!),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 2),
+          borderSide: BorderSide(
+            color: Theme.of(context).primaryColor,
+            width: 2,
+          ),
         ),
       ),
     );
@@ -147,10 +148,9 @@ class _CreateItemScreenState extends ConsumerState<CreateItemScreen> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Adicionar ${categories[widget.category]!['title']}',
-                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                            ),
+                            'Adicionar ${widget.category.title}',
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -158,8 +158,8 @@ class _CreateItemScreenState extends ConsumerState<CreateItemScreen> {
                       Text(
                         'Preencha os dados do novo item',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.grey[600],
-                            ),
+                          color: Colors.grey[600],
+                        ),
                       ),
                     ],
                   ),
@@ -183,8 +183,8 @@ class _CreateItemScreenState extends ConsumerState<CreateItemScreen> {
                   Text(
                     'Informações Básicas',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -209,8 +209,8 @@ class _CreateItemScreenState extends ConsumerState<CreateItemScreen> {
                   Text(
                     'Quantidades',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),

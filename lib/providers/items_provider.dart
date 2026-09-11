@@ -70,7 +70,7 @@ class ItemProvider extends StateNotifier<List<Item>> {
   }
 
   List<Item> getItemsByCategory(Category category) {
-    return state.where((item) => item.category == category).toList();
+    return state.where((item) => item.category.name == category.name).toList();
   }
 
   Future<bool> itemExists(String itemName) async {
