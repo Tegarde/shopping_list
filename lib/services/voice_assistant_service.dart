@@ -7,6 +7,8 @@ import 'package:shopping_list/services/voice_tool_handler.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 class VoiceAssistantService {
+  static const _silenceTimeout = Duration(seconds: 2);
+
   final GroqService groqService;
   final ItemProvider itemProvider;
 
@@ -81,7 +83,7 @@ class VoiceAssistantService {
           }
         },
         listenFor: const Duration(seconds: 30), // Maximum listening time
-        pauseFor: const Duration(seconds: 5), // Stop after 5 seconds of silence
+        pauseFor: _silenceTimeout,
         partialResults: true, // Get partial results for better responsiveness
         cancelOnError: false, // Don't cancel on recoverable errors
         onDevice: false, // Use cloud-based recognition for better accuracy
