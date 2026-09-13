@@ -9,11 +9,10 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:speech_to_text/speech_to_text.dart';
 
 class VoiceAssistantService {
-
   SpeechExampleConfig currentOptions = SpeechExampleConfig(
     options: SpeechListenOptions(
       listenMode: ListenMode.confirmation,
-      onDevice: true,
+      onDevice: false,
       cancelOnError: true,
       partialResults: true,
       autoPunctuation: true,
@@ -21,7 +20,7 @@ class VoiceAssistantService {
     ),
     localeId: "",
     pauseFor: 2,
-    listenFor: 10,
+    listenFor: 30,
     debugLogging: false,
     logEvents: false,
   );

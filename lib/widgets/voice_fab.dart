@@ -10,7 +10,8 @@ class VoiceFab extends StatefulWidget {
   State<VoiceFab> createState() => _VoiceFabState();
 }
 
-class _VoiceFabState extends State<VoiceFab> with SingleTickerProviderStateMixin {
+class _VoiceFabState extends State<VoiceFab>
+    with SingleTickerProviderStateMixin {
   bool _isListening = false;
   bool _isProcessing = false;
   bool _isPlaying = false;
@@ -41,9 +42,7 @@ class _VoiceFabState extends State<VoiceFab> with SingleTickerProviderStateMixin
   }
 
   Future<void> _handleVoiceInput(VoiceAssistantService voiceAssistant) async {
-    // If already listening, stop immediately on tap
     if (_isListening) {
-      await _stopListeningManually(voiceAssistant);
       return;
     }
 
@@ -55,29 +54,14 @@ class _VoiceFabState extends State<VoiceFab> with SingleTickerProviderStateMixin
       });
 
       _startListeningAnimation();
+      var callbackTriggered = false;
 
-      String? transcribedText;
-      bool callbackTriggered = false;
-
-      // Start listening with callback for final result
       await voiceAssistant.startListening((result) {
         if (!callbackTriggered && mounted) {
           callbackTriggered = true;
-          transcribedText = result;
-          // Stop listening when we get a final result
           _stopListeningAndProcess(voiceAssistant, result);
         }
       });
-
-      // If no callback within 10 seconds, stop and process what we have
-      await Future.delayed(const Duration(seconds: 10));
-      if (_isListening && mounted && !callbackTriggered) {
-        final finalText = await voiceAssistant.stopListening();
-        if (finalText.isNotEmpty) {
-          transcribedText = finalText;
-        }
-        _stopListeningAndProcess(voiceAssistant, transcribedText ?? '');
-      }
     } catch (e) {
       _stopListeningAnimation();
       setState(() {
@@ -88,23 +72,16 @@ class _VoiceFabState extends State<VoiceFab> with SingleTickerProviderStateMixin
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
         );
       }
     }
   }
 
-  Future<void> _stopListeningManually(VoiceAssistantService voiceAssistant) async {
-    if (!_isListening) return;
-
-    final finalText = await voiceAssistant.stopListening();
-    _stopListeningAndProcess(voiceAssistant, finalText);
-  }
-
-  Future<void> _stopListeningAndProcess(VoiceAssistantService voiceAssistant, String transcribedText) async {
+  Future<void> _stopListeningAndProcess(
+    VoiceAssistantService voiceAssistant,
+    String transcribedText,
+  ) async {
     _stopListeningAnimation();
 
     if (transcribedText.isEmpty) {
@@ -112,9 +89,9 @@ class _VoiceFabState extends State<VoiceFab> with SingleTickerProviderStateMixin
         _isListening = false;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No speech detected')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('No speech detected')));
       }
       return;
     }
@@ -167,32 +144,34 @@ class _VoiceFabState extends State<VoiceFab> with SingleTickerProviderStateMixin
             return ScaleTransition(
               scale: Tween<double>(begin: 1.0, end: 1.1).animate(
                 CurvedAnimation(
-                    parent: _animationController, curve: Curves.easeInOut),
+                  parent: _animationController,
+                  curve: Curves.easeInOut,
+                ),
               ),
               child: FloatingActionButton(
                 backgroundColor: _isListening
                     ? Colors.blue
                     : _isProcessing
-                        ? Colors.orange
-                        : _isPlaying
-                            ? Colors.green
-                            : Theme.of(context).primaryColor,
+                    ? Colors.orange
+                    : _isPlaying
+                    ? Colors.green
+                    : Theme.of(context).primaryColor,
                 onPressed: () => _handleVoiceInput(voiceAssistant),
                 tooltip: _isListening
-                    ? 'Tap to stop listening'
+                    ? 'Listening...'
                     : _isProcessing
-                        ? 'Processing...'
-                        : _isPlaying
-                            ? 'Playing response...'
-                            : 'Voice Assistant - tap to speak',
+                    ? 'Processing...'
+                    : _isPlaying
+                    ? 'Playing response...'
+                    : 'Voice Assistant - tap to speak',
                 child: Icon(
                   _isListening
                       ? Icons.mic
                       : _isProcessing
-                          ? Icons.hourglass_bottom
-                          : _isPlaying
-                              ? Icons.volume_up
-                              : Icons.mic_none,
+                      ? Icons.hourglass_bottom
+                      : _isPlaying
+                      ? Icons.volume_up
+                      : Icons.mic_none,
                   color: Colors.white,
                 ),
               ),
