@@ -4,10 +4,28 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shopping_list/providers/items_provider.dart';
 import 'package:shopping_list/services/groq_service.dart';
 import 'package:shopping_list/services/voice_tool_handler.dart';
+import 'package:shopping_list/utils/speech_example_config.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:speech_to_text/speech_to_text.dart';
 
 class VoiceAssistantService {
   static const _silenceTimeout = Duration(seconds: 2);
+
+  SpeechExampleConfig currentOptions = SpeechExampleConfig(
+    options: SpeechListenOptions(
+      listenMode: ListenMode.confirmation,
+      onDevice: false,
+      cancelOnError: true,
+      partialResults: true,
+      autoPunctuation: true,
+      enableHapticFeedback: true,
+    ),
+    localeId: "",
+    pauseFor: 3,
+    listenFor: 30,
+    debugLogging: false,
+    logEvents: false,
+  );
 
   final GroqService groqService;
   final ItemProvider itemProvider;
@@ -82,6 +100,7 @@ class VoiceAssistantService {
             onResult(_lastRecognizedWords);
           }
         },
+        listenOptions: currentOptions.options,
         listenFor: const Duration(seconds: 30), // Maximum listening time
         pauseFor: _silenceTimeout,
         partialResults: true, // Get partial results for better responsiveness
@@ -109,10 +128,7 @@ class VoiceAssistantService {
       await itemProvider.loadItems();
 
       // Add user message to history
-      _conversationHistory.add({
-        'role': 'user',
-        'content': userMessage,
-      });
+      _conversationHistory.add({'role': 'user', 'content': userMessage});
 
       // Process the message with tool calling loop
       String finalResponse = '';
@@ -144,14 +160,18 @@ class VoiceAssistantService {
           _conversationHistory.add({
             'role': 'assistant',
             'content': response.textResponse ?? '',
-            'tool_calls': response.rawToolCalls.map((toolCall) => {
-              'id': toolCall.id,
-              'type': toolCall.type,
-              'function': {
-                'name': toolCall.function.name,
-                'arguments': toolCall.function.arguments,
-              },
-            }).toList(),
+            'tool_calls': response.rawToolCalls
+                .map(
+                  (toolCall) => {
+                    'id': toolCall.id,
+                    'type': toolCall.type,
+                    'function': {
+                      'name': toolCall.function.name,
+                      'arguments': toolCall.function.arguments,
+                    },
+                  },
+                )
+                .toList(),
           });
 
           // Reload items before tool execution
