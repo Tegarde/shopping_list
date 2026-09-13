@@ -26,12 +26,12 @@ class SpeechExampleConfig {
     bool? debugLogging,
   }) {
     return SpeechExampleConfig(
-      options ?? this.options,
-      localeId ?? this.localeId,
-      pauseFor ?? this.pauseFor,
-      listenFor ?? this.listenFor,
-      logEvents ?? this.logEvents,
-      debugLogging ?? this.debugLogging,
+      options : options ?? this.options,
+      localeId : localeId ?? this.localeId,
+      pauseFor : pauseFor ?? this.pauseFor,
+      listenFor : listenFor ?? this.listenFor,
+      logEvents : logEvents ?? this.logEvents,
+      debugLogging : debugLogging ?? this.debugLogging,
     );
   }
 }

@@ -9,20 +9,19 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:speech_to_text/speech_to_text.dart';
 
 class VoiceAssistantService {
-  static const _silenceTimeout = Duration(seconds: 2);
 
   SpeechExampleConfig currentOptions = SpeechExampleConfig(
     options: SpeechListenOptions(
       listenMode: ListenMode.confirmation,
-      onDevice: false,
+      onDevice: true,
       cancelOnError: true,
       partialResults: true,
       autoPunctuation: true,
       enableHapticFeedback: true,
     ),
     localeId: "",
-    pauseFor: 3,
-    listenFor: 30,
+    pauseFor: 2,
+    listenFor: 10,
     debugLogging: false,
     logEvents: false,
   );
@@ -101,11 +100,8 @@ class VoiceAssistantService {
           }
         },
         listenOptions: currentOptions.options,
-        listenFor: const Duration(seconds: 30), // Maximum listening time
-        pauseFor: _silenceTimeout,
-        partialResults: true, // Get partial results for better responsiveness
-        cancelOnError: false, // Don't cancel on recoverable errors
-        onDevice: false, // Use cloud-based recognition for better accuracy
+        listenFor: Duration(seconds: currentOptions.listenFor),
+        pauseFor: Duration(seconds: currentOptions.pauseFor),
       );
     } catch (e) {
       throw Exception('Failed to start listening: $e');
