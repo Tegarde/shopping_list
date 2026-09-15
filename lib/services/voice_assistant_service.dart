@@ -7,6 +7,10 @@ import 'package:shopping_list/services/voice_tool_handler.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 class VoiceAssistantService {
+  static const _initialPauseTimeout = Duration(seconds: 5);
+  static const _speechPauseTimeout = Duration(seconds: 2);
+  static const _maximumListenDuration = Duration(seconds: 10);
+
   final GroqService groqService;
   final ItemProvider itemProvider;
 
@@ -17,7 +21,6 @@ class VoiceAssistantService {
   bool _isInitialized = false;
   String _lastRecognizedWords = '';
   Future<String>? _activeListeningSession;
-  void Function(String message)? _speechErrorHandler;
 
   VoiceAssistantService({
     required this.groqService,
@@ -42,7 +45,6 @@ class VoiceAssistantService {
       // Initialize speech recognition once
       final speechAvailable = await _speechToText.initialize(
         onStatus: _onSpeechStatus,
-        onError: _onSpeechError,
       );
 
       if (!speechAvailable) {
@@ -62,14 +64,8 @@ class VoiceAssistantService {
     }
   }
 
-  void _onSpeechError(dynamic error) {
-    _speechErrorHandler?.call(error.toString());
-  }
-
   /// Listen until speech recognition produces a final result or times out.
-  Future<String> startListening({
-    void Function(String message)? onError,
-  }) async {
+  Future<String> startListening() async {
     if (!_isInitialized) {
       throw Exception('Voice assistant not initialized');
     }
@@ -78,7 +74,6 @@ class VoiceAssistantService {
       return _activeListeningSession!;
     }
 
-    _speechErrorHandler = onError;
     _lastRecognizedWords = '';
 
     final listeningSession = _listenForSpeech();
@@ -89,19 +84,24 @@ class VoiceAssistantService {
     } finally {
       if (identical(_activeListeningSession, listeningSession)) {
         _activeListeningSession = null;
-        _speechErrorHandler = null;
       }
     }
   }
 
   Future<String> _listenForSpeech() async {
     try {
+      var speechStarted = false;
+
       await _speechToText.listen(
         onResult: (result) {
           _lastRecognizedWords = result.recognizedWords;
+          if (!speechStarted && result.recognizedWords.trim().isNotEmpty) {
+            speechStarted = true;
+            _speechToText.changePauseFor(_speechPauseTimeout);
+          }
         },
-        listenFor: const Duration(seconds: 10),
-        pauseFor: const Duration(seconds: 2),
+        listenFor: _maximumListenDuration,
+        pauseFor: _initialPauseTimeout,
         listenOptions: stt.SpeechListenOptions(
           partialResults: true,
           cancelOnError: false,

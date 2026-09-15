@@ -51,27 +51,10 @@ class _VoiceFabState extends State<VoiceFab>
 
       _startListeningAnimation();
 
-      bool speechErrorShown = false;
-      final transcribedText = await voiceAssistant.startListening(
-        onError: (message) {
-          speechErrorShown = true;
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Speech recognition error: $message'),
-                backgroundColor: Colors.red,
-              ),
-            );
-          }
-        },
-      );
+      final transcribedText = await voiceAssistant.startListening();
 
       if (mounted) {
-        await _stopListeningAndProcess(
-          voiceAssistant,
-          transcribedText,
-          showNoSpeechMessage: !speechErrorShown,
-        );
+        await _stopListeningAndProcess(voiceAssistant, transcribedText);
       }
     } catch (e) {
       _stopListeningAnimation();
@@ -91,16 +74,15 @@ class _VoiceFabState extends State<VoiceFab>
 
   Future<void> _stopListeningAndProcess(
     VoiceAssistantService voiceAssistant,
-    String transcribedText, {
-    bool showNoSpeechMessage = true,
-  }) async {
+    String transcribedText,
+  ) async {
     _stopListeningAnimation();
 
     if (transcribedText.isEmpty) {
       setState(() {
         _isListening = false;
       });
-      if (mounted && showNoSpeechMessage) {
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('No speech detected')));
@@ -160,35 +142,33 @@ class _VoiceFabState extends State<VoiceFab>
                   curve: Curves.easeInOut,
                 ),
               ),
-              child: GestureDetector(
-                child: FloatingActionButton(
-                  backgroundColor: _isListening
-                      ? Colors.blue
+              child: FloatingActionButton(
+                backgroundColor: _isListening
+                    ? Colors.blue
+                    : _isProcessing
+                    ? Colors.orange
+                    : _isPlaying
+                    ? Colors.green
+                    : Theme.of(context).primaryColor,
+                onPressed: _isListening || _isProcessing || _isPlaying
+                    ? null
+                    : () => _handleVoiceInput(voiceAssistant),
+                tooltip: _isListening
+                    ? 'Listening...'
+                    : _isProcessing
+                    ? 'Processing...'
+                    : _isPlaying
+                    ? 'Playing response...'
+                    : 'Voice Assistant (hold to speak)',
+                child: Icon(
+                  _isListening
+                      ? Icons.mic
                       : _isProcessing
-                      ? Colors.orange
+                      ? Icons.hourglass_bottom
                       : _isPlaying
-                      ? Colors.green
-                      : Theme.of(context).primaryColor,
-                  onPressed: _isListening || _isProcessing || _isPlaying
-                      ? null
-                      : () => _handleVoiceInput(voiceAssistant),
-                  tooltip: _isListening
-                      ? 'Listening...'
-                      : _isProcessing
-                      ? 'Processing...'
-                      : _isPlaying
-                      ? 'Playing response...'
-                      : 'Voice Assistant (hold to speak)',
-                  child: Icon(
-                    _isListening
-                        ? Icons.mic
-                        : _isProcessing
-                        ? Icons.hourglass_bottom
-                        : _isPlaying
-                        ? Icons.volume_up
-                        : Icons.mic_none,
-                    color: Colors.white,
-                  ),
+                      ? Icons.volume_up
+                      : Icons.mic_none,
+                  color: Colors.white,
                 ),
               ),
             );

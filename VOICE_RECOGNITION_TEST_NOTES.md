@@ -6,7 +6,8 @@ A primeira correcao nao resolveu o problema no telemovel. O fluxo foi
 simplificado novamente:
 
 - A sessao dura no maximo 10 segundos.
-- A sessao termina depois de 2 segundos sem diccao.
+- Antes da primeira palavra, a sessao tolera 5 segundos sem diccao.
+- Depois da primeira palavra, a sessao termina depois de 2 segundos sem diccao.
 - O stop manual foi removido.
 - O `VoiceFab` ja nao usa `Future.delayed` nem processa resultados em paralelo.
 - `startListening` aguarda a sessao terminar e devolve um unico texto.
@@ -35,7 +36,12 @@ Em `lib/services/voice_assistant_service.dart`:
 - Remove o `stop()` do callback de resultados.
 - Aguarda a sessao terminar por resultado final, pausa ou timeout.
 - Evita processamento duplicado no `VoiceFab`.
-- Usa `SnackBar` para erros de reconhecimento no telemovel.
+- Removeu mensagens tecnicas de diagnostico do reconhecimento.
+
+O `speech_to_text` comeca a contar `pauseFor` assim que a sessao abre. Por isso,
+usar 2 segundos diretamente fazia a sessao terminar antes de o utilizador
+comecar a falar. A implementacao usa 5 segundos inicialmente e chama
+`changePauseFor(2 segundos)` quando recebe o primeiro texto reconhecido.
 
 ## Testes recomendados no dispositivo
 
