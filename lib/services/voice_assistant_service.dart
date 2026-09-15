@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shopping_list/providers/items_provider.dart';
 import 'package:shopping_list/services/groq_service.dart';
@@ -18,8 +16,8 @@ class VoiceAssistantService {
   List<Map<String, dynamic>> _conversationHistory = [];
   bool _isInitialized = false;
   String _lastRecognizedWords = '';
-  Completer<String>? _finalResultCompleter;
-  bool _manualStopRequested = false;
+  Future<String>? _activeListeningSession;
+  void Function(String message)? _speechErrorHandler;
 
   VoiceAssistantService({
     required this.groqService,
@@ -43,6 +41,7 @@ class VoiceAssistantService {
 
       // Initialize speech recognition once
       final speechAvailable = await _speechToText.initialize(
+        onStatus: _onSpeechStatus,
         onError: _onSpeechError,
       );
 
@@ -56,62 +55,67 @@ class VoiceAssistantService {
     }
   }
 
-  void _onSpeechError(dynamic error) {
-    debugPrint('Speech recognition error: $error');
+  void _onSpeechStatus(String status) {
+    if ((status == 'done' || status == 'notListening') &&
+        _activeListeningSession != null) {
+      _lastRecognizedWords = _speechToText.lastRecognizedWords;
+    }
   }
 
-  /// Start listening to user's voice with continuous recognition
-  Future<void> startListening(Function(String) onResult) async {
+  void _onSpeechError(dynamic error) {
+    _speechErrorHandler?.call(error.toString());
+  }
+
+  /// Listen until speech recognition produces a final result or times out.
+  Future<String> startListening({
+    void Function(String message)? onError,
+  }) async {
     if (!_isInitialized) {
       throw Exception('Voice assistant not initialized');
     }
 
-    if (_speechToText.isListening) return;
+    if (_activeListeningSession != null) {
+      return _activeListeningSession!;
+    }
+
+    _speechErrorHandler = onError;
+    _lastRecognizedWords = '';
+
+    final listeningSession = _listenForSpeech();
+    _activeListeningSession = listeningSession;
 
     try {
-      _lastRecognizedWords = '';
-      _manualStopRequested = false;
-      _finalResultCompleter = Completer<String>();
-
-      await _speechToText.listen(
-        onResult: (result) {
-          _lastRecognizedWords = result.recognizedWords;
-          if (result.finalResult) {
-            _finalResultCompleter?.complete(_lastRecognizedWords);
-            if (!_manualStopRequested) {
-              onResult(_lastRecognizedWords);
-            }
-          }
-        },
-        listenFor: const Duration(seconds: 30), // Maximum listening time
-        pauseFor: const Duration(seconds: 2), // Stop after 3 seconds of silence
-        listenOptions: stt.SpeechListenOptions(
-          partialResults: false,
-          cancelOnError: true,
-          listenMode: stt.ListenMode.confirmation,
-          onDevice: false,
-        ),
-      );
-    } catch (e) {
-      throw Exception('Failed to start listening: $e');
+      return await listeningSession;
+    } finally {
+      if (identical(_activeListeningSession, listeningSession)) {
+        _activeListeningSession = null;
+        _speechErrorHandler = null;
+      }
     }
   }
 
-  /// Stop listening and return the final transcribed text
-  Future<String> stopListening() async {
-    _manualStopRequested = true;
-    if (_speechToText.isListening) {
-      await _speechToText.stop();
-    }
+  Future<String> _listenForSpeech() async {
+    try {
+      await _speechToText.listen(
+        onResult: (result) {
+          _lastRecognizedWords = result.recognizedWords;
+        },
+        listenFor: const Duration(seconds: 10),
+        pauseFor: const Duration(seconds: 2),
+        listenOptions: stt.SpeechListenOptions(
+          partialResults: true,
+          cancelOnError: false,
+          onDevice: false,
+        ),
+      );
 
-    final finalResult = _finalResultCompleter;
-    if (finalResult != null && !finalResult.isCompleted) {
-      await Future.any([
-        finalResult.future,
-        Future<void>.delayed(const Duration(seconds: 3)),
-      ]);
+      while (_speechToText.isListening) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      return _lastRecognizedWords;
+    } catch (e) {
+      throw Exception('Failed to start listening: $e');
     }
-    return _lastRecognizedWords;
   }
 
   /// Process the user's voice input and handle tool calling
@@ -121,10 +125,7 @@ class VoiceAssistantService {
       await itemProvider.loadItems();
 
       // Add user message to history
-      _conversationHistory.add({
-        'role': 'user',
-        'content': userMessage,
-      });
+      _conversationHistory.add({'role': 'user', 'content': userMessage});
 
       // Process the message with tool calling loop
       String finalResponse = '';
@@ -156,14 +157,18 @@ class VoiceAssistantService {
           _conversationHistory.add({
             'role': 'assistant',
             'content': response.textResponse ?? '',
-            'tool_calls': response.rawToolCalls.map((toolCall) => {
-              'id': toolCall.id,
-              'type': toolCall.type,
-              'function': {
-                'name': toolCall.function.name,
-                'arguments': toolCall.function.arguments,
-              },
-            }).toList(),
+            'tool_calls': response.rawToolCalls
+                .map(
+                  (toolCall) => {
+                    'id': toolCall.id,
+                    'type': toolCall.type,
+                    'function': {
+                      'name': toolCall.function.name,
+                      'arguments': toolCall.function.arguments,
+                    },
+                  },
+                )
+                .toList(),
           });
 
           // Reload items before tool execution

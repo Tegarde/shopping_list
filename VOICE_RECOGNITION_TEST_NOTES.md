@@ -1,5 +1,20 @@
 # Teste temporario: reconhecimento de voz
 
+## Segunda tentativa
+
+A primeira correcao nao resolveu o problema no telemovel. O fluxo foi
+simplificado novamente:
+
+- A sessao dura no maximo 10 segundos.
+- A sessao termina depois de 2 segundos sem diccao.
+- O stop manual foi removido.
+- O `VoiceFab` ja nao usa `Future.delayed` nem processa resultados em paralelo.
+- `startListening` aguarda a sessao terminar e devolve um unico texto.
+- Erros de reconhecimento sao apresentados num `SnackBar`, em vez de serem
+	enviados apenas para a consola.
+- Foram restauradas as opcoes da ultima versao historica sem stop manual:
+	`partialResults: true`, `cancelOnError: false` e `onDevice: false`.
+
 ## Problema identificado
 
 A regressao apareceu nas alteracoes recentes do servico de voz:
@@ -15,12 +30,12 @@ Em `lib/services/voice_assistant_service.dart`:
 
 - Usa `SpeechListenOptions` da API atual.
 - Usa `onDevice: false` para permitir reconhecimento atraves do servico disponivel no dispositivo/rede.
-- Mantem `listenFor` em 30 segundos.
+- Mantem `listenFor` em 10 segundos durante os testes.
 - Mantem `pauseFor` em 2 segundos, para terminar apos uma pausa no discurso.
 - Remove o `stop()` do callback de resultados.
-- Aguarda o resultado final durante o stop manual, ate 3 segundos.
-- Evita processar duas vezes o mesmo resultado quando o stop e manual.
-- Usa `debugPrint` para erros de reconhecimento.
+- Aguarda a sessao terminar por resultado final, pausa ou timeout.
+- Evita processamento duplicado no `VoiceFab`.
+- Usa `SnackBar` para erros de reconhecimento no telemovel.
 
 ## Testes recomendados no dispositivo
 
@@ -28,9 +43,8 @@ Em `lib/services/voice_assistant_service.dart`:
 2. Dizer uma frase curta em portugues e ficar em silencio.
 3. Confirmar que termina sozinho apos aproximadamente 2 segundos.
 4. Confirmar que o texto reconhecido e processado pelo assistente.
-5. Repetir e parar manualmente enquanto se fala.
-6. Confirmar que o texto parcial/final nao e perdido e nao e processado duas vezes.
-7. Testar sem ligacao de rede, se aplicavel, para verificar o comportamento de erro.
+5. Confirmar que, sem falar, termina ao fim de aproximadamente 10 segundos e mostra a notificacao adequada.
+6. Testar sem ligacao de rede, se aplicavel, e confirmar que aparece um `SnackBar` com o erro.
 
 ## Validacao local
 
