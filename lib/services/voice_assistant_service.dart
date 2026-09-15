@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shopping_list/providers/items_provider.dart';
 import 'package:shopping_list/services/groq_service.dart';
@@ -15,8 +17,9 @@ class VoiceAssistantService {
 
   List<Map<String, dynamic>> _conversationHistory = [];
   bool _isInitialized = false;
-  bool _isListening = false;
   String _lastRecognizedWords = '';
+  Completer<String>? _finalResultCompleter;
+  bool _manualStopRequested = false;
 
   VoiceAssistantService({
     required this.groqService,
@@ -40,7 +43,6 @@ class VoiceAssistantService {
 
       // Initialize speech recognition once
       final speechAvailable = await _speechToText.initialize(
-        onStatus: _onSpeechStatus,
         onError: _onSpeechError,
       );
 
@@ -54,12 +56,8 @@ class VoiceAssistantService {
     }
   }
 
-  void _onSpeechStatus(String status) {
-    _isListening = status == 'listening';
-  }
-
   void _onSpeechError(dynamic error) {
-    print('Speech recognition error: $error');
+    debugPrint('Speech recognition error: $error');
   }
 
   /// Start listening to user's voice with continuous recognition
@@ -68,25 +66,31 @@ class VoiceAssistantService {
       throw Exception('Voice assistant not initialized');
     }
 
-    if (_isListening) return;
+    if (_speechToText.isListening) return;
 
     try {
       _lastRecognizedWords = '';
+      _manualStopRequested = false;
+      _finalResultCompleter = Completer<String>();
 
       await _speechToText.listen(
         onResult: (result) {
           _lastRecognizedWords = result.recognizedWords;
-          _speechToText.stop();
           if (result.finalResult) {
-            onResult(_lastRecognizedWords);
+            _finalResultCompleter?.complete(_lastRecognizedWords);
+            if (!_manualStopRequested) {
+              onResult(_lastRecognizedWords);
+            }
           }
         },
         listenFor: const Duration(seconds: 30), // Maximum listening time
         pauseFor: const Duration(seconds: 2), // Stop after 3 seconds of silence
-        partialResults: false, // Get partial results for better responsiveness
-        cancelOnError: true,
-        listenMode: stt.ListenMode.confirmation, // Better for short commands
-        onDevice: true, // Use on-device recognition for faster response
+        listenOptions: stt.SpeechListenOptions(
+          partialResults: false,
+          cancelOnError: true,
+          listenMode: stt.ListenMode.confirmation,
+          onDevice: false,
+        ),
       );
     } catch (e) {
       throw Exception('Failed to start listening: $e');
@@ -95,10 +99,18 @@ class VoiceAssistantService {
 
   /// Stop listening and return the final transcribed text
   Future<String> stopListening() async {
-    if (!_isListening) return _lastRecognizedWords;
+    _manualStopRequested = true;
+    if (_speechToText.isListening) {
+      await _speechToText.stop();
+    }
 
-    await _speechToText.stop();
-    // No artificial delay needed - speech recognition stops immediately
+    final finalResult = _finalResultCompleter;
+    if (finalResult != null && !finalResult.isCompleted) {
+      await Future.any([
+        finalResult.future,
+        Future<void>.delayed(const Duration(seconds: 3)),
+      ]);
+    }
     return _lastRecognizedWords;
   }
 
