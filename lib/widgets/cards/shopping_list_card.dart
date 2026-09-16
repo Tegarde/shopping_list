@@ -87,15 +87,21 @@ class _ShoppingListCardState extends State<ShoppingListCard> {
               duration: const Duration(milliseconds: 450),
               curve: Curves.easeInOutCubic,
               offset: _isExpanded ? Offset.zero : const Offset(0, -0.04),
-              child: Column(
-                children: [
-                  for (final item in widget.lowStockItems)
-                    ItemCard(
+              child: SizedBox(
+                // Constrained inner scrollable area so the header stays visible
+                height: 300,
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: widget.lowStockItems.length,
+                  itemBuilder: (context, index) {
+                    final item = widget.lowStockItems[index];
+                    return ItemCard(
                       item: item,
                       isInShoppingList: true,
                       onInteraction: () {},
-                    ),
-                ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
