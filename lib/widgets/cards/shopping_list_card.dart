@@ -87,21 +87,38 @@ class _ShoppingListCardState extends State<ShoppingListCard> {
               duration: const Duration(milliseconds: 450),
               curve: Curves.easeInOutCubic,
               offset: _isExpanded ? Offset.zero : const Offset(0, -0.04),
-              child: SizedBox(
-                // Constrained inner scrollable area so the header stays visible
-                height: 300,
-                child: ListView.builder(
-                  padding: EdgeInsets.zero,
-                  itemCount: widget.lowStockItems.length,
-                  itemBuilder: (context, index) {
-                    final item = widget.lowStockItems[index];
-                    return ItemCard(
-                      item: item,
-                      isInShoppingList: true,
-                      onInteraction: () {},
-                    );
-                  },
-                ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // If the parent provides a finite max height, use it.
+                  // Otherwise fall back to a sensible portion of the screen height.
+                  final screenHeight = MediaQuery.of(context).size.height;
+                  final safeTop = MediaQuery.of(context).padding.top;
+                  final toolbarHeight = kToolbarHeight;
+
+                  double availableHeight;
+                  if (constraints.maxHeight.isFinite && constraints.maxHeight > 0) {
+                    availableHeight = constraints.maxHeight;
+                  } else {
+                    // Reserve some space for other UI (app bar, paddings).
+                    availableHeight = (screenHeight - safeTop - toolbarHeight - 80).clamp(0.0, screenHeight);
+                  }
+
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: availableHeight),
+                    child: ListView.builder(
+                      padding: EdgeInsets.zero,
+                      itemCount: widget.lowStockItems.length,
+                      itemBuilder: (context, index) {
+                        final item = widget.lowStockItems[index];
+                        return ItemCard(
+                          item: item,
+                          isInShoppingList: true,
+                          onInteraction: () {},
+                        );
+                      },
+                    ),
+                  );
+                },
               ),
             ),
           ),
