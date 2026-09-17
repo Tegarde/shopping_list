@@ -100,7 +100,7 @@ class _ShoppingListCardState extends State<ShoppingListCard> {
                     availableHeight = constraints.maxHeight;
                   } else {
                     // Reserve some space for other UI (app bar, paddings).
-                    availableHeight = (screenHeight - safeTop - toolbarHeight - 80).clamp(0.0, screenHeight);
+                    availableHeight = (screenHeight - safeTop - toolbarHeight).clamp(0.0, screenHeight);
                   }
 
                   return ConstrainedBox(
