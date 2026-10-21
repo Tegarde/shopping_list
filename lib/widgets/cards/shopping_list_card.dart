@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shopping_list/models/item.dart';
 import 'item_card.dart';
+import 'package:shopping_list/widgets/animated_reveal.dart';
 
 class ShoppingListCard extends StatefulWidget {
   const ShoppingListCard({super.key, required this.lowStockItems});
@@ -41,31 +42,49 @@ class _ShoppingListCardState extends State<ShoppingListCard> {
                 ),
               ),
               subtitle: const Text('Adiciona as compras ao inventário.'),
-              trailing: Icon(
-                _isExpanded ? Icons.expand_less : Icons.expand_more,
+              trailing: AnimatedRotation(
+                turns: _isExpanded ? .5 : 0,
+                duration: AnimatedReveal.durationOf(context),
+                curve: Curves.easeInOutCubic,
+                child: const Icon(Icons.expand_more),
               ),
-              onTap: () => setState(() => _isExpanded = !_isExpanded),
-            ),
-          ),
-        ),
-        if (_isExpanded)
-          Expanded(
-            child: ListView.separated(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-              itemCount: count,
-              separatorBuilder: (_, index) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final item = widget.lowStockItems[index];
-                return ItemCard(
-                  key: ValueKey(item.id ?? item.name),
-                  item: item,
-                  isInShoppingList: true,
-                  onInteraction: () {},
-                );
+              onTap: () {
+                if (_isExpanded) FocusScope.of(context).unfocus();
+                setState(() => _isExpanded = !_isExpanded);
               },
             ),
           ),
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => Align(
+              alignment: Alignment.topCenter,
+              child: AnimatedReveal(
+                key: const ValueKey('shopping-list-reveal'),
+                expanded: _isExpanded,
+                child: SizedBox(
+                  height: constraints.maxHeight,
+                  child: ListView.separated(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                    itemCount: count,
+                    separatorBuilder: (_, index) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final item = widget.lowStockItems[index];
+                      return ItemCard(
+                        key: ValueKey(item.id ?? item.name),
+                        item: item,
+                        isInShoppingList: true,
+                        onInteraction: () {},
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

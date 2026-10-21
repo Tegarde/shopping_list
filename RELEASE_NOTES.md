@@ -1,3 +1,11 @@
+# 1.1.1
+
+- Animações ao abrir e fechar a lista de compras e os corredores das lojas, com transições suaves entre separadores e respeito pela opção de reduzir animações.
+
+- As confirmações aparecem na base do ecrã, com o botão de voz a ajustar a posição automaticamente.
+- Os produtos passam a carregar o nome e o ícone das categorias personalizadas da base de dados, mantendo o identificador para guardar e filtrar os dados.
+- Categorias indisponíveis apresentam uma descrição legível em vez do identificador interno.
+- Testes de regressão para categorias personalizadas e para a posição das mensagens.
 # 1.1.0
 
 - Interface renovada com um tema comum, navegação adaptada a telemóveis e ecrãs largos e pesquisa direta no inventário.
@@ -6,4 +14,4 @@
 - Formulários de produtos unificados, validação de quantidades e possibilidade de repetir uma compra após falha de ligação.
 - Corredores com altura ajustável para mostrar todas as categorias, autenticação revista e mensagens em português.
 
-O workflow existente cria a tag v1.1.0 e publica o APK quando este commit é enviado para o GitHub.
+O workflow lê a versão do pubspec.yaml e publica a respetiva tag e o APK quando as alterações são enviadas para o GitHub.

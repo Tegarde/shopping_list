@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shopping_list/models/layout.dart';
 import 'package:shopping_list/widgets/aisles_grid.dart';
 import 'package:shopping_list/widgets/forms/edit_layout_form.dart';
+import 'package:shopping_list/widgets/animated_reveal.dart';
 
 class LayoutCard extends StatelessWidget {
   const LayoutCard({
@@ -53,62 +54,77 @@ class LayoutCard extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => openLayout(layout.name),
-                    icon: Icon(
-                      (activeLayout)
-                          ? Icons.keyboard_arrow_left_outlined
-                          : Icons.keyboard_arrow_down_outlined,
-                      color: theme.iconTheme.color,
+                    tooltip: activeLayout
+                        ? 'Fechar corredores'
+                        : 'Ver corredores',
+                    icon: AnimatedRotation(
+                      turns: activeLayout ? .5 : 0,
+                      duration: AnimatedReveal.durationOf(context),
+                      curve: Curves.easeInOutCubic,
+                      child: Icon(
+                        Icons.expand_more,
+                        color: theme.iconTheme.color,
+                      ),
                     ),
                   ),
                 ],
               ),
-              if (activeLayout) ...[
-                const SizedBox(height: 8),
-                AislesGrid(aisles: layout.aisles),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
+              AnimatedReveal(
+                expanded: activeLayout,
+                child: Column(
                   children: [
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.primary,
-                        side: BorderSide(
-                          color: Theme.of(context).colorScheme.primary,
+                    const SizedBox(height: 8),
+                    AislesGrid(aisles: layout.aisles),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
+                            side: BorderSide(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                          ),
+                          onPressed: () => _editLayout(context),
+                          icon: const Icon(Icons.edit_outlined, size: 24),
+                          label: const Text(
+                            'Editar',
+                            style: TextStyle(fontSize: 16),
+                          ),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
+                            side: BorderSide(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                          ),
+                          onPressed: () => deleteLayout(layout.id ?? ''),
+                          icon: const Icon(Icons.delete_outline, size: 24),
+                          label: const Text(
+                            'Apagar',
+                            style: TextStyle(fontSize: 16),
+                          ),
                         ),
-                      ),
-                      onPressed: () => _editLayout(context),
-                      icon: const Icon(Icons.edit_outlined, size: 24),
-                      label: const Text(
-                        'Editar',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                    ),
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.primary,
-                        side: BorderSide(
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                      ),
-                      onPressed: () => deleteLayout(layout.id ?? ''),
-                      icon: const Icon(Icons.delete_outline, size: 24),
-                      label: const Text(
-                        'Apagar',
-                        style: TextStyle(fontSize: 16),
-                      ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ],
           ),
         ),

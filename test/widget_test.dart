@@ -1,3 +1,4 @@
+import 'package:shopping_list/models/item.dart';
 import 'package:shopping_list/widgets/forms/create_item_form.dart';
 import 'package:shopping_list/models/category.dart';
 import 'package:flutter/material.dart';
@@ -155,4 +156,121 @@ void main() {
     expect(items.state.last.name, 'Pera');
     expect(items.state.last.availableQuantity, 1.5);
   });
+  test(
+    'stored items resolve custom category title and icon by document id',
+    () {
+      final category = Category.fromFirestore('a8N3randomId', {
+        'title': 'Bebidas',
+        'icon_name': 'local_cafe',
+      });
+      final item = Item.fromMap(
+        'coffee',
+        {
+          'name': 'Café',
+          'category': category.name,
+          'availableQuantity': 0,
+          'neededQuantity': 2,
+          'thresholdQuantity': 1,
+        },
+        categories: {category.name: category},
+      );
+      expect(item.category.name, 'a8N3randomId');
+      expect(item.category.title, 'Bebidas');
+      expect(item.category.icon, Icons.local_cafe);
+      expect(
+        Item.fromMap('apple', {
+          'name': 'Maçã',
+          'category': 'frutas',
+          'availableQuantity': 0,
+          'neededQuantity': 1,
+          'thresholdQuantity': 1,
+        }).category.title,
+        'Frutas',
+      );
+      expect(
+        Category.fromId('deletedRandomId').title,
+        'Categoria indisponível',
+      );
+    },
+  );
+  testWidgets('shopping card shows custom category name after reload', (
+    tester,
+  ) async {
+    final category = Category.fromFirestore('randomDocumentId', {
+      'title': 'Pequeno-almoço',
+      'icon_name': 'local_cafe',
+    });
+    final item = Item.fromMap(
+      'coffee',
+      {
+        'name': 'Café',
+        'category': category.name,
+        'availableQuantity': 0,
+        'neededQuantity': 1,
+        'thresholdQuantity': 1,
+      },
+      categories: {category.name: category},
+    );
+    await tester.pumpWidget(
+      testApp(
+        Scaffold(
+          body: ItemCard(
+            item: item,
+            isInShoppingList: true,
+            onInteraction: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Pequeno-almoço'), findsOneWidget);
+    expect(find.text('randomDocumentId'), findsNothing);
+    expect(find.byIcon(Icons.local_cafe), findsOneWidget);
+  });
+  testWidgets(
+    'confirmation stays at the bottom and voice button moves above it',
+    (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: FilledButton(
+                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Produto guardado no inventário.'),
+                    ),
+                  ),
+                  child: const Text('Guardar'),
+                ),
+              ),
+            ),
+            floatingActionButton: FloatingActionButton(
+              onPressed: () {},
+              child: const Icon(Icons.mic),
+            ),
+            bottomNavigationBar: NavigationBar(
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.shopping_basket),
+                  label: 'Compras',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.inventory),
+                  label: 'Inventário',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+      final message = tester.getRect(find.byType(SnackBar));
+      final navigation = tester.getRect(find.byType(NavigationBar));
+      final voice = tester.getRect(find.byType(FloatingActionButton));
+      expect(message.bottom, closeTo(navigation.top, 1));
+      expect(voice.bottom, lessThanOrEqualTo(message.top));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

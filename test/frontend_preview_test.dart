@@ -162,6 +162,20 @@ void main() {
       greaterThan(0),
     );
     await capture('17-lista-longa-fim');
+    await open(const HomePageScreen(), items: LongShoppingItems());
+    await capture('animation-lista-00');
+    await tester.tap(find.text('12 produtos para comprar'));
+    await tester.pump();
+    for (var frame = 1; frame <= 7; frame++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      await capture('animation-lista-${frame.toString().padLeft(2, '0')}');
+    }
+    await tester.tap(find.text('12 produtos para comprar'));
+    await tester.pump();
+    for (var frame = 8; frame <= 14; frame++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      await capture('animation-lista-${frame.toString().padLeft(2, '0')}');
+    }
   }, skip: output == null);
 }
 

@@ -107,7 +107,7 @@ class Category {
       (category) => category.name == id,
       orElse: () => Category(
         name: id,
-        title: id,
+        title: 'Categoria indisponível',
         icon: Icons.category,
         iconName: 'category',
       ),

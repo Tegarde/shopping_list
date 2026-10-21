@@ -37,12 +37,21 @@ class ItemProvider extends StateNotifier<List<Item>> {
       state = [];
       return;
     }
-    state = items.docs.map((doc) => Item.fromFirestore(doc)).toList();
+    final categorySnapshot = await FirebaseFirestore.instance
+        .collection('categories')
+        .get();
+    final categories = {
+      for (final doc in categorySnapshot.docs)
+        doc.id: Category.fromFirestore(doc.id, doc.data()),
+    };
+    state = items.docs
+        .map((doc) => Item.fromFirestore(doc, categories: categories))
+        .toList();
   }
 
   Future<void> updateItem(Item item) async {
     if (item.id == null) return;
-    
+
     await FirebaseFirestore.instance
         .collection('users')
         .doc(_userId)

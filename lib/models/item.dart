@@ -18,13 +18,26 @@ class Item {
     required this.thresholdQuantity,
   });
 
-  factory Item.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
+  factory Item.fromFirestore(
+    DocumentSnapshot doc, {
+    Map<String, Category> categories = const {},
+  }) => Item.fromMap(
+    doc.id,
+    doc.data() as Map<String, dynamic>,
+    categories: categories,
+  );
+
+  factory Item.fromMap(
+    String id,
+    Map<String, dynamic> data, {
+    Map<String, Category> categories = const {},
+  }) {
     final categoryString = data['category'] as String;
-    final category = Category.fromId(categoryString);
+    final category =
+        categories[categoryString] ?? Category.fromId(categoryString);
 
     return Item(
-      id: doc.id,
+      id: id,
       name: data['name'] as String,
       availableQuantity: (data['availableQuantity'] as num).toDouble(),
       category: category,

@@ -107,7 +107,17 @@ class _HomePageScreenState extends ConsumerState<HomePageScreen> {
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 960),
-                  child: pages[_selectedIndex],
+                  child: AnimatedSwitcher(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    child: KeyedSubtree(
+                      key: ValueKey(_selectedIndex),
+                      child: pages[_selectedIndex],
+                    ),
+                  ),
                 ),
               ),
             ),
