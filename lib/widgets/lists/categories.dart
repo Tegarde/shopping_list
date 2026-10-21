@@ -58,9 +58,6 @@ class CategoriesList extends ConsumerWidget {
                               key: ValueKey(item.id ?? item.name),
                               item: item,
                               isInShoppingList: false,
-                              onInteraction: () => ref
-                                  .read(itemProvider.notifier)
-                                  .deleteItem(item.id!),
                             ),
                           );
                         },

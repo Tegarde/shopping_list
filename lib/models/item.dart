@@ -9,6 +9,30 @@ class Item {
   final double neededQuantity;
   final double thresholdQuantity;
 
+  /// neededQuantity is the desired stock at home, kept for storage compatibility.
+  double get quantityToBuy =>
+      (neededQuantity - availableQuantity).clamp(0.0, double.infinity);
+  bool get needsRestock =>
+      availableQuantity <= thresholdQuantity && quantityToBuy > 0;
+
+  Item copyWith({double? availableQuantity}) => Item(
+    id: id,
+    name: name,
+    category: category,
+    availableQuantity: availableQuantity ?? this.availableQuantity,
+    neededQuantity: neededQuantity,
+    thresholdQuantity: thresholdQuantity,
+  );
+
+  Map<String, dynamic> toFirestore() => {
+    'name': name,
+    'name_lower': name.toLowerCase(),
+    'category': category.name,
+    'availableQuantity': availableQuantity,
+    'neededQuantity': neededQuantity,
+    'thresholdQuantity': thresholdQuantity,
+  };
+
   Item({
     this.id,
     required this.name,

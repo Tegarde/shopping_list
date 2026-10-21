@@ -66,6 +66,20 @@ class MemoryItems extends ItemProvider {
   }
   bool failUpdates = false;
   @override
+  Object? get mutationScope => 'test-user';
+  @override
+  Future<void> transactItem(String id, Item? Function(Item?) transform) async {
+    if (failUpdates) throw Exception('offline');
+    final matches = state.where((item) => item.id == id);
+    final result = transform(matches.isEmpty ? null : matches.first);
+    state = [
+      for (final item in state)
+        if (item.id != id) item else if (result != null) result,
+      if (matches.isEmpty && result != null) result,
+    ];
+  }
+
+  @override
   Future<void> loadItems() async {}
   @override
   Future<void> updateItem(Item item) async {

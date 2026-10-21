@@ -95,13 +95,7 @@ void main() {
     final items = MemoryItems()..failUpdates = true;
     await tester.pumpWidget(
       testApp(
-        Scaffold(
-          body: ItemCard(
-            item: demoItems.first,
-            isInShoppingList: true,
-            onInteraction: () {},
-          ),
-        ),
+        Scaffold(body: ItemCard(item: demoItems.first, isInShoppingList: true)),
         items: items,
       ),
     );
@@ -212,15 +206,7 @@ void main() {
       categories: {category.name: category},
     );
     await tester.pumpWidget(
-      testApp(
-        Scaffold(
-          body: ItemCard(
-            item: item,
-            isInShoppingList: true,
-            onInteraction: () {},
-          ),
-        ),
-      ),
+      testApp(Scaffold(body: ItemCard(item: item, isInShoppingList: true))),
     );
     expect(find.text('Pequeno-almoço'), findsOneWidget);
     expect(find.text('randomDocumentId'), findsNothing);

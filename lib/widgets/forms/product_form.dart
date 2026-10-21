@@ -5,6 +5,8 @@ import 'package:shopping_list/models/item.dart';
 import 'package:shopping_list/providers/items_provider.dart';
 import 'package:shopping_list/utils/quantity.dart';
 import 'package:shopping_list/widgets/quantity_input_field.dart';
+import 'package:shopping_list/models/item_change.dart';
+import 'package:shopping_list/widgets/item_feedback.dart';
 
 class ProductForm extends ConsumerStatefulWidget {
   const ProductForm({super.key, required this.category, this.item});
@@ -51,6 +53,12 @@ class _ProductFormState extends ConsumerState<ProductForm> {
       );
       return;
     }
+    if (needed < minimum) {
+      setState(
+        () => _error = 'O objetivo em casa não pode ser inferior ao mínimo.',
+      );
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -71,17 +79,23 @@ class _ProductFormState extends ConsumerState<ProductForm> {
         neededQuantity: needed,
         thresholdQuantity: minimum,
       );
+      UndoableItemAction? action;
       if (widget.item == null) {
         await notifier.addItem(item);
       } else {
-        await notifier.updateItem(item);
+        action = await notifier.updateItemWithUndo(item);
       }
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Produto guardado no inventário.')),
-      );
+      if (action != null) {
+        showItemFeedback(messenger, 'Produto guardado no inventário.', action);
+      } else {
+        messenger.clearSnackBars();
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Produto guardado no inventário.')),
+        );
+      }
     } catch (_) {
       if (mounted) {
         setState(
@@ -165,7 +179,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                 const SizedBox(height: 20),
                 QuantityInputField(
                   controller: _needed,
-                  label: 'Quantidade necessária',
+                  label: 'Objetivo em casa',
                   hint: '1',
                   icon: Icons.shopping_basket_outlined,
                 ),

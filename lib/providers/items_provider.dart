@@ -3,11 +3,110 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shopping_list/models/category.dart';
 import 'package:shopping_list/models/item.dart';
+import 'package:shopping_list/models/item_change.dart';
+import 'package:flutter/foundation.dart' show protected;
 
 class ItemProvider extends StateNotifier<List<Item>> {
   ItemProvider() : super([]);
 
   String get _userId => FirebaseAuth.instance.currentUser!.uid;
+
+  @protected
+  Object? get mutationScope => FirebaseAuth.instance.currentUser?.uid;
+
+  /// Applies one atomic change and updates local state only after it commits.
+  @protected
+  Future<void> transactItem(
+    String id,
+    Item? Function(Item? current) transform,
+  ) async {
+    final userId = _userId;
+    final reference = FirebaseFirestore.instance
+        .collection('users')
+        .doc(userId)
+        .collection('items')
+        .doc(id);
+    final categories = {
+      for (final item in state) item.category.name: item.category,
+    };
+    final result = await FirebaseFirestore.instance.runTransaction<Item?>((
+      transaction,
+    ) async {
+      final snapshot = await transaction.get(reference);
+      final current = snapshot.exists
+          ? Item.fromFirestore(snapshot, categories: categories)
+          : null;
+      final next = transform(current);
+      if (next == null) {
+        transaction.delete(reference);
+      } else {
+        transaction.set(reference, next.toFirestore(), SetOptions(merge: true));
+      }
+      return next;
+    });
+    if (!mounted || FirebaseAuth.instance.currentUser?.uid != userId) return;
+    state = [
+      for (final item in state)
+        if (item.id != id) item,
+      if (result != null) result,
+    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }
+
+  Future<UndoableItemAction> _change(
+    String id,
+    Item? Function(Item? current) transform, {
+    bool stockOnly = false,
+  }) async {
+    final scope = mutationScope;
+    late ItemChange change;
+    await transactItem(id, (current) {
+      final next = transform(current);
+      change = ItemChange(before: current, after: next, stockOnly: stockOnly);
+      return next;
+    });
+    return UndoableItemAction(change, () async {
+      if (mutationScope != scope) throw StateError('A sessão mudou.');
+      await transactItem(id, change.undoFrom);
+    });
+  }
+
+  Future<UndoableItemAction> purchaseItem(String id, double quantity) {
+    if (!quantity.isFinite || quantity <= 0) {
+      throw ArgumentError('Quantidade inválida.');
+    }
+    return _change(id, (current) {
+      if (current == null) throw StateError('Produto indisponível.');
+      final stock = current.availableQuantity + quantity;
+      if (!stock.isFinite) throw ArgumentError('Quantidade inválida.');
+      return current.copyWith(availableQuantity: stock);
+    }, stockOnly: true);
+  }
+
+  Future<UndoableItemAction> consumeItem(String id) => _change(id, (current) {
+    if (current == null || current.availableQuantity <= 0) {
+      throw StateError('Sem stock disponível.');
+    }
+    return current.copyWith(
+      availableQuantity: (current.availableQuantity - 1).clamp(
+        0.0,
+        double.infinity,
+      ),
+    );
+  }, stockOnly: true);
+
+  Future<UndoableItemAction> deleteItemWithUndo(String id) =>
+      _change(id, (current) {
+        if (current == null) throw StateError('Produto indisponível.');
+        return null;
+      });
+
+  Future<UndoableItemAction> updateItemWithUndo(Item item) {
+    if (item.id == null) throw StateError('Produto indisponível.');
+    return _change(item.id!, (current) {
+      if (current == null) throw StateError('Produto indisponível.');
+      return item;
+    });
+  }
 
   Future<void> addItem(Item item) async {
     await FirebaseFirestore.instance

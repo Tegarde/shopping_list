@@ -76,7 +76,6 @@ class _ShoppingListCardState extends State<ShoppingListCard> {
                         key: ValueKey(item.id ?? item.name),
                         item: item,
                         isInShoppingList: true,
-                        onInteraction: () {},
                       );
                     },
                   ),

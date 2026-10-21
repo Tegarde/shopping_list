@@ -53,10 +53,6 @@ class _ItemsListState extends ConsumerState<ItemsList> {
     );
   }
 
-  void _deleteItem(String itemId) {
-    ref.read(itemProvider.notifier).deleteItem(itemId);
-  }
-
   Future<void> _deleteCurrentCategory(Category category) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -195,9 +191,6 @@ class _ItemsListState extends ConsumerState<ItemsList> {
                   key: ValueKey(item.id ?? item.name),
                   item: item,
                   isInShoppingList: false,
-                  onInteraction: () {
-                    _deleteItem(item.id!);
-                  },
                 ),
               );
             },

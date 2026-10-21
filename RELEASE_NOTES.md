@@ -1,3 +1,11 @@
+# 1.1.2
+
+- A lista sugere quanto comprar para atingir o objetivo em casa, descontando o stock disponível.
+- As compras, consumos, edições e remoções de produtos passam a ter a opção «Desfazer».
+- Ação rápida «Consumir 1» no inventário e na pesquisa; quantidades inferiores a 1 são consumidas até zero.
+- Alterações de stock aplicadas em transações; desfazer preserva movimentos posteriores e evita substituir edições mais recentes.
+- Formulário distingue o mínimo do objetivo em casa e valida a relação entre ambos.
+
 # 1.1.1
 
 - Animações ao abrir e fechar a lista de compras e os corredores das lojas, com transições suaves entre separadores e respeito pela opção de reduzir animações.
