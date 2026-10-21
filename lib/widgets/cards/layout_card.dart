@@ -22,9 +22,7 @@ class LayoutCard extends StatelessWidget {
 
   void _editLayout(BuildContext context) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => EditLayoutScreen(layout: layout),
-      ),
+      MaterialPageRoute(builder: (context) => EditLayoutScreen(layout: layout)),
     );
   }
 
@@ -34,7 +32,7 @@ class LayoutCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 2,
+      elevation: 0,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () => openLayout(layout.name),
@@ -68,13 +66,13 @@ class LayoutCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 AislesGrid(aisles: layout.aisles),
                 const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
                   children: [
                     TextButton.icon(
                       style: TextButton.styleFrom(
-                        foregroundColor:
-                            Theme.of(context).colorScheme.primary,
+                        foregroundColor: Theme.of(context).colorScheme.primary,
                         side: BorderSide(
                           color: Theme.of(context).colorScheme.primary,
                         ),
@@ -85,12 +83,14 @@ class LayoutCard extends StatelessWidget {
                       ),
                       onPressed: () => _editLayout(context),
                       icon: const Icon(Icons.edit_outlined, size: 24),
-                      label: const Text('Editar', style: TextStyle(fontSize: 16)),
+                      label: const Text(
+                        'Editar',
+                        style: TextStyle(fontSize: 16),
+                      ),
                     ),
                     TextButton.icon(
                       style: TextButton.styleFrom(
-                        foregroundColor:
-                            Theme.of(context).colorScheme.primary,
+                        foregroundColor: Theme.of(context).colorScheme.primary,
                         side: BorderSide(
                           color: Theme.of(context).colorScheme.primary,
                         ),
@@ -101,7 +101,10 @@ class LayoutCard extends StatelessWidget {
                       ),
                       onPressed: () => deleteLayout(layout.id ?? ''),
                       icon: const Icon(Icons.delete_outline, size: 24),
-                      label: const Text('Apagar', style: TextStyle(fontSize: 16)),
+                      label: const Text(
+                        'Apagar',
+                        style: TextStyle(fontSize: 16),
+                      ),
                     ),
                   ],
                 ),

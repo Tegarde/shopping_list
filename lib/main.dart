@@ -6,29 +6,22 @@ import 'package:shopping_list/screens/first.dart';
 import 'package:shopping_list/screens/home_page.dart';
 import 'firebase_options.dart';
 import 'package:flutter/material.dart';
-import 'package:material_color_utilities/material_color_utilities.dart';
+import 'package:shopping_list/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(const ProviderScope(child: MyApp()));
 }
-
-final Color seedGreen = const Color.fromARGB(255, 36, 107, 78);
-final Color designColor = const Color.fromARGB(255, 75, 186, 238);
-final harmonizedGreen = Color(
-  Blend.harmonize(seedGreen.toARGB32(), designColor.toARGB32()),
-);
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: harmonizedGreen),
-      ),
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
       home: StreamBuilder(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {

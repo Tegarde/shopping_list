@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shopping_list/utils/quantity.dart';
 
 class QuantityInputField extends StatefulWidget {
   final TextEditingController controller;
@@ -24,16 +25,19 @@ class QuantityInputField extends StatefulWidget {
 
 class _QuantityInputFieldState extends State<QuantityInputField> {
   void _incrementQuantity() {
-    final currentValue = double.tryParse(widget.controller.text) ?? 0.0;
+    final currentValue = parseQuantity(widget.controller.text) ?? 0.0;
     final newValue = currentValue + widget.increment;
-    widget.controller.text = newValue.toString();
+    widget.controller.text = formatQuantity(newValue);
     widget.onChanged?.call();
   }
 
   void _decrementQuantity() {
-    final currentValue = double.tryParse(widget.controller.text) ?? 0.0;
-    final newValue = (currentValue - widget.increment).clamp(0.0, double.infinity);
-    widget.controller.text = newValue.toString();
+    final currentValue = parseQuantity(widget.controller.text) ?? 0.0;
+    final newValue = (currentValue - widget.increment).clamp(
+      0.0,
+      double.infinity,
+    );
+    widget.controller.text = formatQuantity(newValue);
     widget.onChanged?.call();
   }
 
@@ -41,6 +45,7 @@ class _QuantityInputFieldState extends State<QuantityInputField> {
   Widget build(BuildContext context) {
     return TextField(
       controller: widget.controller,
+      onChanged: (_) => widget.onChanged?.call(),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: InputDecoration(
         labelText: widget.label,
@@ -53,29 +58,27 @@ class _QuantityInputFieldState extends State<QuantityInputField> {
               icon: const Icon(Icons.remove),
               onPressed: _decrementQuantity,
               tooltip: 'Diminuir',
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              constraints: const BoxConstraints(),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             ),
             IconButton(
               icon: const Icon(Icons.add),
               onPressed: _incrementQuantity,
               tooltip: 'Aumentar',
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              constraints: const BoxConstraints(),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             ),
           ],
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: Colors.grey[300]!),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide:
-              BorderSide(color: Theme.of(context).primaryColor, width: 2),
+          borderSide: BorderSide(
+            color: Theme.of(context).primaryColor,
+            width: 2,
+          ),
         ),
       ),
     );

@@ -13,16 +13,50 @@ class ShoppingList extends ConsumerStatefulWidget {
 }
 
 class _ShoppingListState extends ConsumerState<ShoppingList> {
+  bool _loading = true;
+  bool _failed = false;
   @override
   void initState() {
     super.initState();
-    // Load items when widget initializes
-    ref.read(itemProvider.notifier).loadItems();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      await ref.read(itemProvider.notifier).loadItems();
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _failed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _failed = true;
+        });
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final itemsAsync = ref.watch(sortedItemsProvider);
+
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_failed) {
+      return Center(
+        child: FilledButton.icon(
+          onPressed: () {
+            setState(() => _loading = true);
+            _load();
+          },
+          icon: const Icon(Icons.refresh),
+          label: const Text('Tentar carregar a lista novamente'),
+        ),
+      );
+    }
 
     return itemsAsync.when(
       data: (allItems) {
@@ -32,7 +66,7 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
 
         if (lowStockItems.isEmpty) {
           return EmptyMessage(
-            message: "Nenhum item precisa ser reposto",
+            message: 'Tudo em dia! Nenhum produto precisa de reposição.',
             icon: Icons.check_circle,
           );
         }
@@ -40,7 +74,13 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
         return ShoppingListCard(lowStockItems: lowStockItems);
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, stack) => Center(child: Text('Error: $err')),
+      error: (err, stack) => Center(
+        child: TextButton.icon(
+          onPressed: () => ref.invalidate(sortedItemsProvider),
+          icon: const Icon(Icons.refresh),
+          label: const Text('Tentar ordenar a lista novamente'),
+        ),
+      ),
     );
   }
 }

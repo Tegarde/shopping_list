@@ -1,3 +1,4 @@
+import 'package:shopping_list/widgets/empty_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/providers/layout_provider.dart';
@@ -12,6 +13,7 @@ class LayoutsList extends ConsumerStatefulWidget {
 
 class _LayoutsListState extends ConsumerState<LayoutsList> {
   var _isLoading = false;
+  bool _failed = false;
 
   String activeLayout = '';
 
@@ -19,7 +21,13 @@ class _LayoutsListState extends ConsumerState<LayoutsList> {
     setState(() {
       _isLoading = true;
     });
-    await ref.read(layoutProvider.notifier).loadLayouts();
+    try {
+      await ref.read(layoutProvider.notifier).loadLayouts();
+      _failed = false;
+    } catch (_) {
+      _failed = true;
+    }
+    if (!mounted) return;
     setState(() {
       _isLoading = false;
     });
@@ -33,32 +41,39 @@ class _LayoutsListState extends ConsumerState<LayoutsList> {
 
   void _toggleLayout(String layoutName) {
     setState(() {
-      activeLayout =
-          (activeLayout == layoutName) ? '' : layoutName;
+      activeLayout = (activeLayout == layoutName) ? '' : layoutName;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
-    final layouts = ref.watch(layoutProvider);
-    if (layouts.isEmpty) {
+    if (_failed) {
       return Center(
-        child: Text(
-          'Sem layouts, começa a adicionar!',
-          style: Theme.of(context).textTheme.titleLarge,
+        child: FilledButton.icon(
+          onPressed: _loadLayouts,
+          icon: const Icon(Icons.refresh),
+          label: const Text('Tentar carregar os hipermercados novamente'),
         ),
       );
     }
+    final layouts = ref.watch(layoutProvider);
+    if (layouts.isEmpty) {
+      return const EmptyMessage(
+        message: 'Adiciona um hipermercado no botão +.',
+        icon: Icons.storefront_outlined,
+      );
+    }
     return ListView(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
       children: [
         ...layouts.map(
           (layout) => LayoutCard(
             layout: layout,
             openLayout: _toggleLayout,
             activeLayout: (activeLayout == layout.name),
-            deleteLayout: (id) => ref.read(layoutProvider.notifier).deleteLayout(id),
+            deleteLayout: (id) =>
+                ref.read(layoutProvider.notifier).deleteLayout(id),
           ),
         ),
       ],

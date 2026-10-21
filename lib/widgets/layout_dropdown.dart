@@ -18,7 +18,7 @@ class LayoutDropdown extends ConsumerWidget {
       initialSelection: selectedLayout,
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Theme.of(context).colorScheme.onPrimary.withOpacity(0.08),
+        fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),
           borderSide: BorderSide(
@@ -33,7 +33,7 @@ class LayoutDropdown extends ConsumerWidget {
       ),
       width: double.infinity,
       menuStyle: MenuStyle(
-        backgroundColor: MaterialStatePropertyAll(
+        backgroundColor: WidgetStatePropertyAll(
           Theme.of(context).colorScheme.surface,
         ),
         maximumSize: WidgetStatePropertyAll(Size.fromWidth(280)),

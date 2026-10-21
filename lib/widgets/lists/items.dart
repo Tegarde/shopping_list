@@ -101,9 +101,7 @@ class _ItemsListState extends ConsumerState<ItemsList> {
       );
     } on FirebaseException {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Não foi possível apagar a categoria.')),
       );
     }
@@ -129,24 +127,28 @@ class _ItemsListState extends ConsumerState<ItemsList> {
             Icon(
               categoriesList[_currentPage].icon,
               size: 28,
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
             const SizedBox(width: 12),
-            Text(
-              categoriesList[_currentPage].title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onPrimary,
+            Expanded(
+              child: Text(
+                categoriesList[_currentPage].title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
           ],
         ),
-        backgroundColor: Theme.of(context).colorScheme.primary,
+
         actions: [
           IconButton(
             icon: const Icon(Icons.add_circle),
             iconSize: 26,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             onPressed: () =>
                 _navigateToCreateItem(categoriesList[_currentPage]),
             tooltip: 'Novo item',
@@ -154,7 +156,7 @@ class _ItemsListState extends ConsumerState<ItemsList> {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             iconSize: 26,
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             onPressed: () =>
                 _deleteCurrentCategory(categoriesList[_currentPage]),
             tooltip: 'Apagar categoria',
@@ -172,7 +174,7 @@ class _ItemsListState extends ConsumerState<ItemsList> {
           // Get items for the current category
           final categoryItems = ref
               .watch(itemProvider)
-              .where((item) => item.category == category)
+              .where((item) => item.category.name == category.name)
               .toList();
 
           if (categoryItems.isEmpty) {
@@ -190,6 +192,7 @@ class _ItemsListState extends ConsumerState<ItemsList> {
               return InkWell(
                 onTap: () => _navigateToEditItem(item),
                 child: ItemCard(
+                  key: ValueKey(item.id ?? item.name),
                   item: item,
                   isInShoppingList: false,
                   onInteraction: () {

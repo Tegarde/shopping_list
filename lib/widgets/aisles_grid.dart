@@ -4,31 +4,24 @@ import 'package:shopping_list/widgets/cards/aisle_card.dart';
 
 class AislesGrid extends StatelessWidget {
   const AislesGrid({super.key, required this.aisles});
-
   final List<Aisle> aisles;
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final crossAxisCount =
-            (width > 900) ? 4 : (width > 600) ? 3 : 2;
-
-        return GridView.builder(
-          padding: const EdgeInsets.only(top: 4),
-          physics: const NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: 140 / 100,
-          ),
-          itemCount: aisles.length,
-          itemBuilder: (context, index) {
-            return AisleCard(aisle: aisles[index]);
-          },
+        final columns = constraints.maxWidth >= 720 ? 2 : 1;
+        final width = (constraints.maxWidth - (columns - 1) * 12) / columns;
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: aisles
+              .map(
+                (aisle) => SizedBox(
+                  width: width,
+                  child: AisleCard(aisle: aisle),
+                ),
+              )
+              .toList(),
         );
       },
     );

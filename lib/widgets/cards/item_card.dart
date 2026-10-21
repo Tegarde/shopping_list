@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/models/item.dart';
 import 'package:shopping_list/providers/items_provider.dart';
+import 'package:shopping_list/utils/quantity.dart';
 
 class ItemCard extends ConsumerStatefulWidget {
   const ItemCard({
@@ -10,261 +11,124 @@ class ItemCard extends ConsumerStatefulWidget {
     required this.onInteraction,
     super.key,
   });
-
   final Item item;
   final bool isInShoppingList;
-  final Function() onInteraction;
-
+  final VoidCallback onInteraction;
   @override
   ConsumerState<ItemCard> createState() => _ItemCardState();
 }
 
 class _ItemCardState extends ConsumerState<ItemCard> {
-  late final TextEditingController _purchaseController;
+  final _purchaseController = TextEditingController();
   bool _isUpdating = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _purchaseController = TextEditingController();
-    _purchaseController.addListener(() => setState(() {}));
-  }
-
   @override
   void dispose() {
     _purchaseController.dispose();
     super.dispose();
   }
 
-  double get _purchaseQuantity {
-    final text = _purchaseController.text.replaceAll(',', '.');
-    return double.tryParse(text) ?? 0.0;
-  }
-
-  Future<void> _addToInventory(BuildContext context) async {
-    final quantityToAdd = _purchaseQuantity;
-    if (quantityToAdd <= 0) {
-      return;
-    }
-
+  Future<void> _addToInventory() async {
+    final quantity = parseQuantity(_purchaseController.text);
+    if (quantity == null || quantity <= 0 || _isUpdating) return;
+    final item = widget.item;
     setState(() => _isUpdating = true);
-
-    final updatedItem = Item(
-      id: widget.item.id,
-      name: widget.item.name,
-      category: widget.item.category,
-      availableQuantity: widget.item.availableQuantity + quantityToAdd,
-      neededQuantity: widget.item.neededQuantity,
-      thresholdQuantity: widget.item.thresholdQuantity,
-    );
-
-    await ref.read(itemProvider.notifier).updateItem(updatedItem);
-
-    if (!mounted) return;
-
-    _purchaseController.clear();
-    setState(() => _isUpdating = false);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Adicionado ${quantityToAdd.toStringAsFixed(1)} unidades a ${widget.item.name}.',
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAvailableQuantityBadge(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-      elevation: 1,
-      shadowColor: Theme.of(context).colorScheme.shadow.withOpacity(0.1),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        leading: Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            Icons.inventory_2_outlined,
-            color: Theme.of(context).colorScheme.primary,
-            size: 20,
-          ),
-        ),
-        title: Text(
-          widget.item.name,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        subtitle: Text(
-          'Disp: ${widget.item.availableQuantity.toStringAsFixed(1)}',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontSize: 11,
-          ),
-        ),
-        trailing: IconButton(
-          onPressed: widget.onInteraction,
-          style: IconButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.errorContainer,
-            foregroundColor: Theme.of(context).colorScheme.error,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+    try {
+      await ref
+          .read(itemProvider.notifier)
+          .updateItem(
+            Item(
+              id: item.id,
+              name: item.name,
+              category: item.category,
+              availableQuantity: item.availableQuantity + quantity,
+              neededQuantity: item.neededQuantity,
+              thresholdQuantity: item.thresholdQuantity,
             ),
-            padding: const EdgeInsets.all(8),
+          );
+      if (!mounted) return;
+      _purchaseController.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${item.name}: ${formatQuantity(quantity)} adicionado ao inventário.',
           ),
-          icon: const Icon(Icons.remove_circle_outline, size: 20),
         ),
-        dense: true,
-      ),
-    );
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível guardar a compra. Tenta novamente.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isUpdating = false);
+    }
   }
 
-  Widget _buildShoppingListBadge(BuildContext context) {
-    final isBuyButtonEnabled = _purchaseQuantity > 0 && !_isUpdating;
-
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final item = widget.item;
+    if (!widget.isInShoppingList) {
+      return Card(
+        margin: const EdgeInsets.only(bottom: 10),
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
+          ),
+          leading: CircleAvatar(
+            backgroundColor: colors.primaryContainer,
+            child: Icon(item.category.icon, color: colors.primary),
+          ),
+          title: Text(
+            item.name,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(
+            '${formatQuantity(item.availableQuantity)} disponíveis',
+          ),
+          trailing: IconButton(
+            tooltip: 'Apagar ${item.name}',
+            onPressed: widget.onInteraction,
+            icon: Icon(Icons.delete_outline, color: colors.error),
+          ),
+        ),
+      );
+    }
+    final quantity = parseQuantity(_purchaseController.text) ?? 0;
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-      elevation: 2,
-      shadowColor: Theme.of(context).colorScheme.shadow.withOpacity(0.1),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header with icon and name
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: Colors.orange[50],
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                CircleAvatar(
+                  backgroundColor: colors.secondaryContainer,
                   child: Icon(
-                    Icons.shopping_cart_outlined,
-                    color: Colors.orange[700],
-                    size: 20,
+                    item.category.icon,
+                    color: colors.onSecondaryContainer,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    widget.item.name,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            // Quantity info and input/button in one row
-            Row(
-              children: [
-                // Quantity info
-                Expanded(
-                  flex: 1,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Disp: ${widget.item.availableQuantity.toStringAsFixed(1)}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Text(
-                          'Precisa: ${widget.item.neededQuantity.toStringAsFixed(1)}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.orange[800],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                // Input and button
-                Expanded(
-                  flex: 2,
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: 36,
-                          child: TextField(
-                            controller: _purchaseController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            decoration: InputDecoration(
-                              hintText: 'Qtd',
-                              hintStyle: TextStyle(fontSize: 12),
-                              prefixIcon: Icon(
-                                Icons.add_shopping_cart,
-                                color: Theme.of(context).colorScheme.primary,
-                                size: 16,
-                              ),
-                              filled: true,
-                              fillColor: Theme.of(context).colorScheme.surface,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: BorderSide.none,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                            ),
-                            style: TextStyle(fontSize: 12),
-                          ),
+                      Text(
+                        item.name,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      SizedBox(
-                        height: 36,
-                        child: ElevatedButton(
-                          onPressed: isBuyButtonEnabled
-                              ? () => _addToInventory(context)
-                              : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(context).colorScheme.primary,
-                            foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                            elevation: 1,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                          child: _isUpdating
-                              ? SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Theme.of(context).colorScheme.onPrimary,
-                                    ),
-                                  ),
-                                )
-                              : Text(
-                                  'Add',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                                ),
+                      Text(
+                        item.category.title,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -272,16 +136,73 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                 ),
               ],
             ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 16,
+              runSpacing: 6,
+              children: [
+                Text(
+                  'Disponível: ${formatQuantity(item.availableQuantity)}',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                Text(
+                  'Necessário: ${formatQuantity(item.neededQuantity)}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.secondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final field = TextField(
+                  controller: _purchaseController,
+                  enabled: !_isUpdating,
+                  onChanged: (_) => setState(() {}),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _addToInventory(),
+                  decoration: const InputDecoration(
+                    labelText: 'Quantidade',
+                    hintText: 'Ex.: 1,5',
+                  ),
+                );
+                final button = FilledButton.icon(
+                  onPressed: quantity > 0 && !_isUpdating
+                      ? _addToInventory
+                      : null,
+                  icon: _isUpdating
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.add_shopping_cart, size: 20),
+                  label: Text(_isUpdating ? 'A guardar…' : 'Adicionar'),
+                );
+                if (constraints.maxWidth < 300 ||
+                    MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [field, const SizedBox(height: 12), button],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: field),
+                    const SizedBox(width: 12),
+                    button,
+                  ],
+                );
+              },
+            ),
           ],
         ),
       ),
     );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return widget.isInShoppingList
-        ? _buildShoppingListBadge(context)
-        : _buildAvailableQuantityBadge(context);
   }
 }

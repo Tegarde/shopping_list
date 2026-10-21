@@ -83,9 +83,11 @@ class _VoiceFabState extends State<VoiceFab>
         _isListening = false;
       });
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('No speech detected')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Não foi detetada voz. Tenta novamente.'),
+          ),
+        );
       }
       return;
     }
@@ -149,17 +151,17 @@ class _VoiceFabState extends State<VoiceFab>
                     ? Colors.orange
                     : _isPlaying
                     ? Colors.green
-                    : Theme.of(context).primaryColor,
+                    : Theme.of(context).colorScheme.primary,
                 onPressed: _isListening || _isProcessing || _isPlaying
                     ? null
                     : () => _handleVoiceInput(voiceAssistant),
                 tooltip: _isListening
-                    ? 'Listening...'
+                    ? 'A ouvir…'
                     : _isProcessing
-                    ? 'Processing...'
+                    ? 'A processar…'
                     : _isPlaying
-                    ? 'Playing response...'
-                    : 'Voice Assistant (hold to speak)',
+                    ? 'A responder…'
+                    : 'Assistente de voz',
                 child: Icon(
                   _isListening
                       ? Icons.mic
@@ -192,7 +194,9 @@ class _VoiceFabState extends State<VoiceFab>
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Error: $error'),
+                    content: const Text(
+                      'O assistente de voz está indisponível. Tenta novamente.',
+                    ),
                     backgroundColor: Colors.red,
                   ),
                 );
