@@ -99,9 +99,9 @@ class VoiceAssistantService {
             _speechToText.changePauseFor(_speechPauseTimeout);
           }
         },
-        listenFor: _maximumListenDuration,
-        pauseFor: _initialPauseTimeout,
         listenOptions: stt.SpeechListenOptions(
+          listenFor: _maximumListenDuration,
+          pauseFor: _initialPauseTimeout,
           partialResults: true,
           cancelOnError: false,
           onDevice: false,
