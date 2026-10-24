@@ -217,4 +217,54 @@ void main() {
     expect(inventory.writes, 1);
     expect((model.requests[1]['messages'] as List).where((message) => message['role'] == 'user'), hasLength(1));
   });
+  test('malformed tool arguments cause no write and allow a clarification', () async {
+    final inventory = Inventory([product('b', 'Bananas', 5)]);
+    final model = Model([
+      {'tool_calls': [{'id': '1', 'type': 'function', 'function': {
+        'name': 'adjust_stock', 'arguments': '{invalid JSON',
+      }}]},
+      {'content': 'Não percebi a quantidade. Quantas bananas? '},
+    ]);
+    final voice = VoiceConversation(groqService: model.service, itemProvider: inventory);
+    expect(await voice.process('Retira bananas'), contains('quantidade'));
+    expect(inventory.writes, 0);
+  });
+
+  test('loop limit returns a useful answer without replaying a mutation', () async {
+    final inventory = Inventory([product('b', 'Bananas', 5)]);
+    final model = Model(List.generate(8, (index) => {
+      'tool_calls': [modelCall('$index', 'adjust_stock', {
+        'name': 'banana', 'delta': -1, 'finish_turn': false,
+      })],
+    }));
+    final voice = VoiceConversation(groqService: model.service, itemProvider: inventory);
+    final result = await voice.process('Retira uma banana e consulta outros artigos');
+    expect(result, contains('4'));
+    expect(result, contains('Não consegui concluir'));
+    expect(inventory.writes, 1);
+    expect(model.requests, hasLength(8));
+  });
+
+  test('deduplication is per turn and history retains complete tool exchanges', () async {
+    final inventory = Inventory([product('b', 'Bananas', 20)]);
+    final model = Model(List.generate(9, (index) => {
+      'tool_calls': [modelCall('$index', 'adjust_stock', {
+        'name': 'banana', 'delta': -1, 'finish_turn': true,
+      })],
+    }));
+    final voice = VoiceConversation(groqService: model.service, itemProvider: inventory);
+    for (var index = 0; index < 9; index++) {
+      await voice.process('Retira uma banana');
+    }
+    expect(inventory.writes, 9);
+    final messages = model.requests.last['messages'] as List;
+    expect(messages.where((message) => message['role'] == 'user'), hasLength(7));
+    final toolIds = messages.where((message) => message['role'] == 'tool')
+        .map((message) => message['tool_call_id']).toSet();
+    final callIds = messages.where((message) => message['tool_calls'] != null)
+        .expand((message) => message['tool_calls'] as List)
+        .map((call) => call['id']).toSet();
+    expect(toolIds, callIds);
+  });
+
 }
