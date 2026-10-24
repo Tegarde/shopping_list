@@ -1,9 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shopping_list/providers/items_provider.dart';
 import 'package:shopping_list/services/groq_service.dart';
-import 'package:shopping_list/services/voice_tool_handler.dart';
+import 'package:shopping_list/services/voice_conversation.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 class VoiceAssistantService {
@@ -17,7 +15,7 @@ class VoiceAssistantService {
   late final stt.SpeechToText _speechToText;
   late final FlutterTts _flutterTts;
 
-  List<Map<String, dynamic>> _conversationHistory = [];
+  late final VoiceConversation _conversation;
   bool _isInitialized = false;
   String _lastRecognizedWords = '';
   Future<String>? _activeListeningSession;
@@ -26,6 +24,7 @@ class VoiceAssistantService {
     required this.groqService,
     required this.itemProvider,
   }) {
+    _conversation = VoiceConversation(groqService: groqService, itemProvider: itemProvider);
     _speechToText = stt.SpeechToText();
     _flutterTts = FlutterTts();
   }
@@ -100,9 +99,9 @@ class VoiceAssistantService {
             _speechToText.changePauseFor(_speechPauseTimeout);
           }
         },
-        listenFor: _maximumListenDuration,
-        pauseFor: _initialPauseTimeout,
         listenOptions: stt.SpeechListenOptions(
+          listenFor: _maximumListenDuration,
+          pauseFor: _initialPauseTimeout,
           partialResults: true,
           cancelOnError: false,
           onDevice: false,
@@ -118,111 +117,7 @@ class VoiceAssistantService {
     }
   }
 
-  /// Process the user's voice input and handle tool calling
-  Future<String> processVoiceInput(String userMessage) async {
-    try {
-      // Load fresh items before processing
-      await itemProvider.loadItems();
-
-      // Add user message to history
-      _conversationHistory.add({'role': 'user', 'content': userMessage});
-
-      // Process the message with tool calling loop
-      String finalResponse = '';
-      int maxIterations = 10; // Prevent infinite loops
-      int iteration = 0;
-
-      while (iteration < maxIterations) {
-        iteration++;
-
-        // Call Groq with tool schema
-        final response = await groqService.processVoiceAssistantRequest(
-          userMessage: iteration == 1 ? userMessage : null,
-          tools: VoiceToolHandler.getTools(),
-          conversationHistory: _conversationHistory,
-        );
-
-        // If there's a text response and no tool calls, we're done
-        if (response.textResponse != null && response.toolCalls.isEmpty) {
-          finalResponse = response.textResponse!;
-          _conversationHistory.add({
-            'role': 'assistant',
-            'content': finalResponse,
-          });
-          break;
-        }
-
-        if (response.toolCalls.isNotEmpty) {
-          // Record the assistant tool call request in history so the model can continue from it.
-          _conversationHistory.add({
-            'role': 'assistant',
-            'content': response.textResponse ?? '',
-            'tool_calls': response.rawToolCalls
-                .map(
-                  (toolCall) => {
-                    'id': toolCall.id,
-                    'type': toolCall.type,
-                    'function': {
-                      'name': toolCall.function.name,
-                      'arguments': toolCall.function.arguments,
-                    },
-                  },
-                )
-                .toList(),
-          });
-
-          // Reload items before tool execution
-          await itemProvider.loadItems();
-          final allItems = itemProvider.getItems();
-
-          final toolHandler = VoiceToolHandler(
-            items: allItems,
-            onUpdateItem: (item) async {
-              await itemProvider.updateItem(item);
-              await itemProvider.loadItems();
-            },
-          );
-
-          final toolResults = <Map<String, dynamic>>[];
-
-          for (var index = 0; index < response.toolCalls.length; index++) {
-            final toolCall = response.toolCalls[index];
-            final rawToolCall = response.rawToolCalls[index];
-            final toolCallObj = ToolCall.fromJson(toolCall);
-            final result = await toolHandler.executeTool(toolCallObj);
-            toolResults.add(result.toJson());
-
-            final toolResultText = result.success
-                ? jsonEncode(result.result)
-                : result.error ?? 'Tool execution failed';
-
-            _conversationHistory.add({
-              'role': 'tool',
-              'content': toolResultText,
-              'tool_call_id': rawToolCall.id,
-              'name': rawToolCall.function.name,
-            });
-          }
-
-          // Continue the conversation after executing tool calls.
-          continue;
-        }
-
-        if (response.textResponse != null) {
-          finalResponse = response.textResponse!;
-          _conversationHistory.add({
-            'role': 'assistant',
-            'content': finalResponse,
-          });
-          break;
-        }
-      }
-
-      return finalResponse;
-    } catch (e) {
-      throw Exception('Failed to process voice input: $e');
-    }
-  }
+  Future<String> processVoiceInput(String userMessage) => _conversation.process(userMessage);
 
   /// Convert text to speech and play it
   Future<void> speakResponse(String text) async {
@@ -235,7 +130,7 @@ class VoiceAssistantService {
 
   /// Reset conversation history
   void resetConversation() {
-    _conversationHistory = [];
+    _conversation.reset();
   }
 
   /// Dispose resources

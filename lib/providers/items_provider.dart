@@ -14,6 +14,33 @@ class ItemProvider extends StateNotifier<List<Item>> {
   @protected
   Object? get mutationScope => FirebaseAuth.instance.currentUser?.uid;
 
+  Object? get inventoryScope => mutationScope;
+
+  /// Voice and UI mutations must read the current stock inside a transaction.
+  Future<UndoableItemAction> adjustStock(String id, double delta) {
+    if (!delta.isFinite || delta == 0) {
+      throw ArgumentError('A alteração de quantidade deve ser finita e diferente de zero.');
+    }
+    return _change(id, (current) {
+      if (current == null) throw StateError('Produto indisponível.');
+      final next = current.availableQuantity + delta;
+      if (!next.isFinite || next < 0) {
+        throw StateError('Stock insuficiente ou quantidade inválida. Stock atual: ${current.availableQuantity}.');
+      }
+      return current.copyWith(availableQuantity: next);
+    }, stockOnly: true);
+  }
+
+  Future<UndoableItemAction> setStock(String id, double quantity) {
+    if (!quantity.isFinite || quantity < 0) {
+      throw ArgumentError('A quantidade deve ser finita e não negativa.');
+    }
+    return _change(id, (current) {
+      if (current == null) throw StateError('Produto indisponível.');
+      return current.copyWith(availableQuantity: quantity);
+    }, stockOnly: true);
+  }
+
   /// Applies one atomic change and updates local state only after it commits.
   @protected
   Future<void> transactItem(
