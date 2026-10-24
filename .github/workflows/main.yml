@@ -1,13 +1,32 @@
 name: Deploy
 on:
   push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.1'
+          cache: true
+      - run: flutter pub get
+      - name: Analyze voice assistant changes
+        run: flutter analyze lib/services/groq_service.dart lib/services/voice_assistant_service.dart lib/services/voice_conversation.dart lib/services/voice_tool_handler.dart lib/providers/items_provider.dart test/voice_assistant_test.dart
+      - name: Test application
+        run: flutter test
   deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -19,8 +38,6 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Test UI and quantity handling
-        run: flutter test
       - name: Build APK
         run: flutter build apk --dart-define="GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}" --release --no-tree-shake-icons
       - name: Read app version
