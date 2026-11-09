@@ -5,7 +5,7 @@
 A publicação deve ser feita **apenas pelo GitHub Actions**, não por um deploy local. Testar a app no PC e obter aprovação antes de fazer push.
 
 ```sh
-flutter pub get
+flutter pub get --enforce-lockfile
 flutter analyze
 flutter test
 python3 -m unittest discover -s tool -p 'test_web_*.py' -v

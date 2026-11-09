@@ -7,6 +7,18 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 class WebDeploymentTests(unittest.TestCase):
+    def test_ci_uses_the_committed_dependency_lockfile(self):
+        import subprocess
+        tracked = subprocess.run(
+            ['git', 'ls-files', '--error-unmatch', 'pubspec.lock'],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        self.assertEqual(tracked.returncode, 0, 'Commit the app lockfile so CI uses the tested package versions.')
+        workflow = (ROOT / '.github/workflows/main.yml').read_text(encoding='utf-8')
+        dependency_steps = [line.strip() for line in workflow.splitlines() if 'run: flutter pub get' in line]
+        self.assertTrue(dependency_steps)
+        self.assertTrue(all('--enforce-lockfile' in step for step in dependency_steps))
+
     def test_web_job_uses_oidc_without_embedding_groq_key(self):
         workflow = (ROOT / '.github/workflows/main.yml').read_text(encoding='utf-8')
         match = re.search(r'^  deploy_web:\n(.*?)(?=^  [A-Za-z_][\w-]*:|\Z)', workflow, re.M | re.S)

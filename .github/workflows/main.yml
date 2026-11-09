@@ -22,7 +22,7 @@ jobs:
         with:
           flutter-version: '3.35.1'
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - name: Analyze voice assistant changes
         run: flutter analyze lib/services/groq_service.dart lib/services/voice_assistant_service.dart lib/services/voice_conversation.dart lib/services/voice_tool_handler.dart lib/providers/items_provider.dart test/voice_assistant_test.dart
       - name: Test application
@@ -63,7 +63,7 @@ jobs:
           flutter-version: '3.35.1'
           cache: true
       - name: Install dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
       - name: Build APK
         run: |
           flutter config --jdk-dir="$JAVA_HOME"

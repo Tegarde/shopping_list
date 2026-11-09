@@ -3,6 +3,7 @@
 .firebase/
 *.class
 *.lock
+!pubspec.lock
 *.log
 *.env
 *.pyc
