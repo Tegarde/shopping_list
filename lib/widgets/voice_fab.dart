@@ -1,10 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shopping_list/providers/voice_assistant_provider.dart';
 import 'package:shopping_list/services/voice_assistant_service.dart';
 
 class VoiceFab extends StatefulWidget {
-  const VoiceFab({super.key});
+  const VoiceFab({super.key, this.debugIsWeb = false});
+
+  /// Exercises web routing in VM widget tests; cannot enable voice on web.
+  @visibleForTesting
+  final bool debugIsWeb;
 
   @override
   State<VoiceFab> createState() => _VoiceFabState();
@@ -131,6 +136,16 @@ class _VoiceFabState extends State<VoiceFab>
 
   @override
   Widget build(BuildContext context) {
+    // Keep browser builds independent of voice services and private API keys.
+    if (kIsWeb || widget.debugIsWeb) {
+      return FloatingActionButton(
+        onPressed: null,
+        backgroundColor: Theme.of(context).disabledColor,
+        tooltip: 'Assistente de voz indisponível na versão web',
+        child: const Icon(Icons.mic_off),
+      );
+    }
+
     return Consumer(
       builder: (context, ref, child) {
         final voiceAssistantAsync = ref.watch(voiceAssistantProvider);

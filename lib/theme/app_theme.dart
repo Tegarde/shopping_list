@@ -68,7 +68,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-        ),
+        ).copyWith(elevation: const WidgetStatePropertyAll<double>(0)),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Color(0xFFF7FAF8),
@@ -89,6 +89,10 @@ class AppTheme {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         elevation: 0,
+        hoverElevation: 0,
+        focusElevation: 0,
+        highlightElevation: 0,
+        disabledElevation: 0,
         backgroundColor: colors.primary,
         foregroundColor: colors.onPrimary,
       ),
